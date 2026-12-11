@@ -3,7 +3,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const APP_URL = "https://app.rhizagestao.com.br";
 const LIBERA = new Set(["PURCHASE_APPROVED", "PURCHASE_COMPLETE", "SWITCH_PLAN"]);
-const BLOQUEIA = new Set(["PURCHASE_CANCELED", "PURCHASE_REFUNDED", "PURCHASE_CHARGEBACK", "SUBSCRIPTION_CANCELLATION", "PURCHASE_PROTEST"]);
+const BLOQUEIA = new Set(["PURCHASE_CANCELED", "PURCHASE_REFUNDED", "PURCHASE_CHARGEBACK", "PURCHASE_PROTEST"]);
 const ATRASO = new Set(["PURCHASE_DELAYED", "PURCHASE_EXPIRED"]);
 const DIAS_TOLERANCIA = 3;
 
@@ -83,6 +83,7 @@ Deno.serve(async (req) => {
       const modulos = await modulosDoPlano(planoChaves);
       if (rest) {
         const upd: any = { status: "ativa", teste_ate: null };
+        if (evento !== "SWITCH_PLAN") upd.ultimo_pagamento = new Date().toISOString();
         if (modulos) upd.modulos = modulos;
         if (assinante) upd.hotmart_assinante = assinante;
         await sb.from("restaurantes").update(upd).eq("id", rest.id);
@@ -93,7 +94,7 @@ Deno.serve(async (req) => {
       const slug = await slugLivre(slugify(nome || email.split("@")[0]));
       const { data: novo, error: e1 } = await sb.from("restaurantes").insert({
         nome: nome ? `Restaurante de ${nome.split(" ")[0]}` : "Meu restaurante",
-        slug, modulos: modulos ?? [], status: "ativa", teste_ate: null,
+        slug, modulos: modulos ?? [], status: "ativa", teste_ate: null, ultimo_pagamento: new Date().toISOString(),
         hotmart_email: email, hotmart_assinante: assinante ?? null,
       }).select("id").single();
       if (e1) throw e1;
@@ -107,13 +108,24 @@ Deno.serve(async (req) => {
       } else userId = inv.data.user?.id;
       const { error: e2 } = await sb.from("membros").upsert({ user_id: userId, restaurante_id: novo.id, papel: "gerencia" });
       if (e2) throw e2;
-      await registrar(evento, email, novo.id, "restaurante criado e convite enviado" + (modulos ? "" : " (ATENÇÃO: plano não reconhecido, sem módulos)"), body);
+      await registrar(evento, email, novo.id, "restaurante criado (login: convite ou conta já existente)" + (modulos ? "" : " (ATENÇÃO: plano não reconhecido, sem módulos)"), body);
       return Response.json({ ok: true });
     }
 
     if (!rest) { await registrar(evento, email, null, "ignorado: restaurante não encontrado", body); return Response.json({ ok: true }); }
 
-    if (BLOQUEIA.has(evento)) {
+    if (evento === "SUBSCRIPTION_CANCELLATION") {
+      // Cancelou: usa até completar 1 mês do último pagamento
+      const base = rest.ultimo_pagamento ? new Date(rest.ultimo_pagamento) : new Date();
+      const ate = new Date(base); ate.setMonth(ate.getMonth() + 1);
+      if (ate.getTime() > Date.now()) {
+        await sb.from("restaurantes").update({ status: "teste", teste_ate: ate.toISOString() }).eq("id", rest.id);
+        await registrar(evento, email, rest.id, `cancelado: acesso até ${ate.toISOString()}`, body);
+      } else {
+        await sb.from("restaurantes").update({ status: "bloqueada" }).eq("id", rest.id);
+        await registrar(evento, email, rest.id, "cancelado: bloqueado (mês pago já acabou)", body);
+      }
+    } else if (BLOQUEIA.has(evento)) {
       await sb.from("restaurantes").update({ status: "bloqueada" }).eq("id", rest.id);
       await registrar(evento, email, rest.id, "bloqueado", body);
     } else if (ATRASO.has(evento)) {
