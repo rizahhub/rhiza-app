@@ -1,0 +1,131 @@
+// Porteiro da Hotmart: recebe os avisos (webhook 2.0) e libera ou bloqueia o restaurante.
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const APP_URL = "https://app.rhizagestao.com.br";
+const LIBERA = new Set(["PURCHASE_APPROVED", "PURCHASE_COMPLETE", "SWITCH_PLAN"]);
+const BLOQUEIA = new Set(["PURCHASE_CANCELED", "PURCHASE_REFUNDED", "PURCHASE_CHARGEBACK", "SUBSCRIPTION_CANCELLATION", "PURCHASE_PROTEST"]);
+const ATRASO = new Set(["PURCHASE_DELAYED", "PURCHASE_EXPIRED"]);
+const DIAS_TOLERANCIA = 3;
+
+const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
+  auth: { persistSession: false, autoRefreshToken: false },
+});
+
+function pick(o: any, paths: string[]): any {
+  for (const p of paths) {
+    const v = p.split(".").reduce((a, k) => (a == null ? undefined : a[k]), o);
+    if (v !== undefined && v !== null && v !== "") return v;
+  }
+  return undefined;
+}
+
+function slugify(s: string): string {
+  return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 30) || "restaurante";
+}
+
+async function slugLivre(base: string): Promise<string> {
+  let s = base, i = 2;
+  while (true) {
+    const { data } = await sb.from("restaurantes").select("id").eq("slug", s).maybeSingle();
+    if (!data) return s;
+    s = `${base}-${i++}`;
+  }
+}
+
+async function modulosDoPlano(chaves: (string | undefined)[]): Promise<string[] | null> {
+  const ks = chaves.filter(Boolean).map((k) => String(k).trim().toLowerCase());
+  if (!ks.length) return null;
+  const { data } = await sb.from("planos_hotmart").select("chave, modulos").in("chave", ks);
+  if (!data || !data.length) return null;
+  for (const k of ks) { const m = data.find((d) => d.chave === k); if (m) return m.modulos; }
+  return null;
+}
+
+async function registrar(evento: string, email: string | undefined, restaurante_id: string | null, resultado: string, payload: unknown) {
+  await sb.from("hotmart_eventos").insert({ evento, email, restaurante_id, resultado, payload });
+}
+
+Deno.serve(async (req) => {
+  if (req.method !== "POST") return new Response("ok", { status: 200 });
+  const esperado = Deno.env.get("HOTMART_HOTTOK");
+  let body: any;
+  try { body = await req.json(); } catch { return new Response("json inválido", { status: 400 }); }
+  const hottok = req.headers.get("x-hotmart-hottok") ?? body?.hottok;
+  let ok = !!esperado && hottok === esperado;
+  if (!ok && hottok) {
+    const { data: t } = await sb.from("config_privada").select("valor").eq("chave", "hottok_teste").maybeSingle();
+    ok = !!t?.valor && hottok === t.valor;
+  }
+  if (!ok) {
+    await registrar(String(body?.event ?? "?"), undefined, null, "recusado: hottok inválido", null);
+    return new Response("não autorizado", { status: 401 });
+  }
+
+  const evento = String(body?.event ?? "").toUpperCase();
+  const d = body?.data ?? {};
+  const email = String(pick(d, ["buyer.email", "subscriber.email", "subscription.subscriber.email", "user.email"]) ?? "").trim().toLowerCase() || undefined;
+  const nome = String(pick(d, ["buyer.name", "subscriber.name", "user.name"]) ?? "");
+  const assinante = pick(d, ["subscription.subscriber.code", "subscriber.code"]);
+  const planoChaves = [
+    pick(d, ["subscription.plan.name", "plan.name", "new_plan.name", "plans.0.name"]),
+    pick(d, ["purchase.offer.code", "offer.code"]),
+    pick(d, ["subscription.plan.id", "plan.id", "new_plan.id"])?.toString(),
+    pick(d, ["product.id"])?.toString(),
+  ];
+
+  if (!email) { await registrar(evento, undefined, null, "ignorado: sem e-mail", body); return Response.json({ ok: true }); }
+
+  const { data: rest } = await sb.from("restaurantes").select("*").ilike("hotmart_email", email).maybeSingle();
+
+  try {
+    if (LIBERA.has(evento)) {
+      const modulos = await modulosDoPlano(planoChaves);
+      if (rest) {
+        const upd: any = { status: "ativa", teste_ate: null };
+        if (modulos) upd.modulos = modulos;
+        if (assinante) upd.hotmart_assinante = assinante;
+        await sb.from("restaurantes").update(upd).eq("id", rest.id);
+        await registrar(evento, email, rest.id, "liberado" + (modulos ? " (" + modulos.join(",") + ")" : " (plano não reconhecido: módulos mantidos)"), body);
+        return Response.json({ ok: true });
+      }
+      // Cliente novo: cria o restaurante e o login da gerência (convite por e-mail)
+      const slug = await slugLivre(slugify(nome || email.split("@")[0]));
+      const { data: novo, error: e1 } = await sb.from("restaurantes").insert({
+        nome: nome ? `Restaurante de ${nome.split(" ")[0]}` : "Meu restaurante",
+        slug, modulos: modulos ?? [], status: "ativa", teste_ate: null,
+        hotmart_email: email, hotmart_assinante: assinante ?? null,
+      }).select("id").single();
+      if (e1) throw e1;
+      let userId: string | undefined;
+      const inv = await sb.auth.admin.inviteUserByEmail(email, { redirectTo: APP_URL });
+      if (inv.error) {
+        // já tem conta (ex.: comprou antes): reaproveita
+        const { data: lista } = await sb.auth.admin.listUsers({ page: 1, perPage: 1000 });
+        userId = lista?.users.find((u) => (u.email ?? "").toLowerCase() === email)?.id;
+        if (!userId) throw inv.error;
+      } else userId = inv.data.user?.id;
+      const { error: e2 } = await sb.from("membros").upsert({ user_id: userId, restaurante_id: novo.id, papel: "gerencia" });
+      if (e2) throw e2;
+      await registrar(evento, email, novo.id, "restaurante criado e convite enviado" + (modulos ? "" : " (ATENÇÃO: plano não reconhecido, sem módulos)"), body);
+      return Response.json({ ok: true });
+    }
+
+    if (!rest) { await registrar(evento, email, null, "ignorado: restaurante não encontrado", body); return Response.json({ ok: true }); }
+
+    if (BLOQUEIA.has(evento)) {
+      await sb.from("restaurantes").update({ status: "bloqueada" }).eq("id", rest.id);
+      await registrar(evento, email, rest.id, "bloqueado", body);
+    } else if (ATRASO.has(evento)) {
+      const ate = new Date(Date.now() + DIAS_TOLERANCIA * 86400000).toISOString();
+      await sb.from("restaurantes").update({ status: "teste", teste_ate: ate }).eq("id", rest.id);
+      await registrar(evento, email, rest.id, `pagamento atrasado: acesso até ${ate}`, body);
+    } else {
+      await registrar(evento, email, rest.id, "sem ação", body);
+    }
+    return Response.json({ ok: true });
+  } catch (e) {
+    await registrar(evento, email, rest?.id ?? null, "ERRO: " + ((e as Error)?.message ?? String(e)), body);
+    return new Response("erro", { status: 500 });
+  }
+});

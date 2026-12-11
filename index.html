@@ -837,6 +837,7 @@ function onSignedIn(session){
   carregarConta();
 }
 async function carregarConta(){
+  if(AUTH_TIPO){ state.definirSenha = true; }
   state.conta = null; state.contaMsg = null; render();
   try{
     var r = await sb.rpc('minha_conta');
@@ -859,6 +860,7 @@ function onSignedOut(){
   render(); renderModal();
 }
 
+var AUTH_TIPO = (String(location.hash||'').match(/type=(invite|recovery|signup)/)||[])[1] || null;
 async function initAuth(){
   if(!window.supabase || !window.supabase.createClient){ state.auth = 'error'; render(); return; }
   sb = window.supabase.createClient(SUPA_URL, SUPA_KEY, {auth:{persistSession:true, autoRefreshToken:true}});
@@ -891,6 +893,33 @@ async function doLogin(form){
   }
 }
 
+function renderDefinirSenha(){
+  return '<div class="login-wrap"><div class="login-card">' +
+    '<div class="login-brand">' + ICONS.leaf + '<div><h1>Rhíza</h1><div class="sub">Crie sua senha</div></div></div>' +
+    '<p class="login-help" style="margin-top:0">Bem-vindo! Escolha a senha que você vai usar para entrar (' + esc(state.userEmail||'') + ').</p>' +
+    '<form id="senha-form"><div class="field"><label for="nova-senha">Nova senha (mínimo 8 caracteres)</label><input id="nova-senha" type="password" name="senha" minlength="8" autocomplete="new-password" required></div>' +
+    '<div class="login-error" id="senha-error" hidden></div>' +
+    '<button class="btn btn-primary btn-block" type="submit">Salvar senha e entrar</button></form></div></div>';
+}
+async function salvarNovaSenha(form){
+  var senha = String(new FormData(form).get('senha')||'');
+  var err = document.getElementById('senha-error'); var btn = form.querySelector('button[type=submit]');
+  if(senha.length < 8){ err.textContent = 'A senha precisa ter pelo menos 8 caracteres.'; err.hidden = false; return; }
+  btn.disabled = true; btn.textContent = 'Salvando...';
+  var r = await sb.auth.updateUser({password: senha});
+  if(r.error){ err.textContent = 'Não foi possível salvar. Tente de novo.'; err.hidden = false; btn.disabled = false; btn.textContent = 'Salvar senha e entrar'; return; }
+  AUTH_TIPO = null; state.definirSenha = false;
+  try{ history.replaceState(null, '', location.pathname); }catch(e){}
+  setToast('Senha criada.'); render();
+}
+async function esqueciSenha(){
+  var campo = document.getElementById('login-email');
+  var email = campo ? String(campo.value||'').trim().toLowerCase() : '';
+  var err = document.getElementById('login-error');
+  if(email.indexOf('@') === -1){ err.textContent = 'Digite seu e-mail no campo Usuário e toque de novo em "Esqueci minha senha". Logins de posto pedem a senha nova para a gerência.'; err.hidden = false; return; }
+  await sb.auth.resetPasswordForEmail(email, {redirectTo: location.origin + location.pathname});
+  err.textContent = 'Se esse e-mail tiver acesso, chega em instantes um link para criar uma senha nova.'; err.hidden = false;
+}
 function renderLogin(){
   return '' +
   '<div class="login-wrap"><div class="login-card">' +
@@ -901,6 +930,7 @@ function renderLogin(){
       '<div class="login-error" id="login-error" hidden></div>' +
       '<button class="btn btn-primary btn-block" type="submit">Entrar</button>' +
     '</form>' +
+    '<p class="login-help"><button type="button" class="link-btn" data-action="esqueci-senha">Esqueci minha senha</button></p>' +
     '<p class="login-help">Gerência entra com o e-mail. Postos entram com posto.código (ex.: bar.cedro). Sem acesso? Peça para a gerência.</p>' +
   '</div></div>';
 }
@@ -912,6 +942,7 @@ function render(){
       : '<div class="loading-screen">'+(state.auth === 'error' ? 'Não foi possível carregar o app. Atualize a página.' : 'Carregando...')+'</div>';
     return;
   }
+  if(state.definirSenha){ document.getElementById('app').innerHTML = renderDefinirSenha(); return; }
   if(!state.conta || !state.conta.ativo || !db){
     document.getElementById('app').innerHTML = '<div class="loading-screen">' + esc(state.contaMsg || 'Carregando...') +
       (state.contaMsg ? '<div style="margin-top:16px"><button class="btn btn-ghost btn-sm" data-action="logout">Sair</button></div>' : '') + '</div>';
@@ -2832,6 +2863,7 @@ document.addEventListener('click', function(e){
     if(action==='mv-del'){ deleteMove(el.getAttribute('data-id')); return; }
     if(action==='finalize'){ finalizeCount(false); return; }
     if(action==='finalize-force'){ finalizeCount(true); return; }
+    if(action==='esqueci-senha'){ esqueciSenha(); return; }
     if(action==='logout'){ if(sb) sb.auth.signOut(); return; }
     if(action==='set-kind'){ state.countKind = el.getAttribute('data-kind'); try{ localStorage.setItem('cedro_kind', state.countKind); }catch(e){} render(); return; }
     if(action==='daily-open'){ dailyOpen(); return; }
@@ -3444,6 +3476,7 @@ document.addEventListener('keydown', function(e){
 
 document.addEventListener('submit', function(e){
   if(e.target.id === 'login-form'){ e.preventDefault(); doLogin(e.target); return; }
+  if(e.target.id === 'senha-form'){ e.preventDefault(); salvarNovaSenha(e.target); return; }
   if(e.target.id === 'item-form'){ e.preventDefault(); saveItemForm(e.target); }
   if(e.target.id === 'supplier-form'){ e.preventDefault(); saveSupplierForm(e.target); }
   if(e.target.id === 'extra-form'){ e.preventDefault(); saveExtraReq(e.target); }
