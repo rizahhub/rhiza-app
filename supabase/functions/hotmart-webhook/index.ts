@@ -64,11 +64,13 @@ Deno.serve(async (req) => {
 
   const evento = String(body?.event ?? "").toUpperCase();
   const d = body?.data ?? {};
-  const email = String(pick(d, ["buyer.email", "subscriber.email", "subscription.subscriber.email", "user.email"]) ?? "").trim().toLowerCase() || undefined;
+  const email = String(pick(d, ["buyer.email", "subscriber.email", "subscription.subscriber.email", "subscription.user.email", "user.email"]) ?? "").trim().toLowerCase() || undefined;
   const nome = String(pick(d, ["buyer.name", "subscriber.name", "user.name"]) ?? "");
-  const assinante = pick(d, ["subscription.subscriber.code", "subscriber.code"]);
+  const assinante = pick(d, ["subscription.subscriber.code", "subscriber.code", "subscription.subscriber_code"]);
+  const planoAtual = Array.isArray(d?.plans) ? d.plans.find((p: any) => p?.current) : undefined;
   const planoChaves = [
-    pick(d, ["subscription.plan.name", "plan.name", "new_plan.name", "plans.0.name"]),
+    planoAtual?.name,
+    pick(d, ["subscription.plan.name", "plan.name", "new_plan.name"]),
     pick(d, ["purchase.offer.code", "offer.code"]),
     pick(d, ["subscription.plan.id", "plan.id", "new_plan.id"])?.toString(),
     pick(d, ["product.id"])?.toString(),
@@ -90,21 +92,33 @@ Deno.serve(async (req) => {
         await registrar(evento, email, rest.id, "liberado" + (modulos ? " (" + modulos.join(",") + ")" : " (plano não reconhecido: módulos mantidos)"), body);
         return Response.json({ ok: true });
       }
+      if (evento !== "PURCHASE_APPROVED") {
+        await registrar(evento, email, null, "ignorado: só a compra aprovada cria restaurante novo", body);
+        return Response.json({ ok: true });
+      }
       // Cliente novo: cria o restaurante e o login da gerência (convite por e-mail)
-      const slug = await slugLivre(slugify(nome || email.split("@")[0]));
-      const { data: novo, error: e1 } = await sb.from("restaurantes").insert({
-        nome: nome ? `Restaurante de ${nome.split(" ")[0]}` : "Meu restaurante",
-        slug, modulos: modulos ?? [], status: "ativa", teste_ate: null, ultimo_pagamento: new Date().toISOString(),
-        hotmart_email: email, hotmart_assinante: assinante ?? null,
-      }).select("id").single();
-      if (e1) throw e1;
+      let novo: any = null, e1: any = null;
+      for (let tentativa = 0; tentativa < 3 && !novo; tentativa++) {
+        const slug = await slugLivre(slugify(nome || email.split("@")[0]));
+        const r = await sb.from("restaurantes").insert({
+          nome: nome ? `Restaurante de ${nome.split(" ")[0]}` : "Meu restaurante",
+          slug, modulos: modulos ?? [], status: "ativa", teste_ate: null, ultimo_pagamento: new Date().toISOString(),
+          hotmart_email: email, hotmart_assinante: assinante ?? null,
+        }).select("id").single();
+        novo = r.data; e1 = r.error;
+        if (e1 && !String(e1.message).includes("slug")) break;
+      }
+      if (!novo) throw e1;
       let userId: string | undefined;
       const inv = await sb.auth.admin.inviteUserByEmail(email, { redirectTo: APP_URL });
       if (inv.error) {
         // já tem conta (ex.: comprou antes): reaproveita
         const { data: lista } = await sb.auth.admin.listUsers({ page: 1, perPage: 1000 });
         userId = lista?.users.find((u) => (u.email ?? "").toLowerCase() === email)?.id;
-        if (!userId) throw inv.error;
+        if (!userId) {
+          await sb.from("restaurantes").delete().eq("id", novo.id);
+          throw inv.error;
+        }
       } else userId = inv.data.user?.id;
       const { error: e2 } = await sb.from("membros").upsert({ user_id: userId, restaurante_id: novo.id, papel: "gerencia" });
       if (e2) throw e2;
