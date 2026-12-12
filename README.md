@@ -1,7 +1,7 @@
 # Rhíza · sistemas para restaurantes
 
 Sistema de estoque por assinatura (contagem guiada, fornecedores, pedido, inclusão, etiqueta).
-Endereço: https://app.rhizagestao.com.br (GitHub Pages).
+Endereço: https://sistemas.rhizagestao.com.br (GitHub Pages).
 
 - `index.html`: o app inteiro (adaptado do Estoque O Cedro para vários restaurantes).
 - `supabase/`: scripts do banco (projeto Supabase `rhiza-sistemas`), já aplicados.

@@ -1,7 +1,7 @@
 // Porteiro da Hotmart: recebe os avisos (webhook 2.0) e libera ou bloqueia o restaurante.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const APP_URL = "https://app.rhizagestao.com.br";
+const APP_URL = "https://sistemas.rhizagestao.com.br";
 const LIBERA = new Set(["PURCHASE_APPROVED", "PURCHASE_COMPLETE", "SWITCH_PLAN"]);
 const BLOQUEIA = new Set(["PURCHASE_CANCELED", "PURCHASE_REFUNDED", "PURCHASE_CHARGEBACK", "PURCHASE_PROTEST"]);
 const ATRASO = new Set(["PURCHASE_DELAYED", "PURCHASE_EXPIRED"]);
