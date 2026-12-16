@@ -233,6 +233,8 @@ main{max-width:720px;margin:0 auto;padding-top:14px;}
 .import-ico{flex:0 0 auto;width:40px;height:40px;border-radius:12px;background:var(--accent-soft);color:var(--accent-strong);display:flex;align-items:center;justify-content:center;}
 .import-ico svg{width:22px;height:22px;}
 .import-title{font-weight:600;line-height:1.3;}
+.import-get{color:var(--ink-dim);font-size:0.82rem;margin:-4px 2px 12px;}
+.link-btn{background:none;border:0;padding:0;color:var(--accent-strong);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer;}
 .import-sub{color:var(--ink-dim);font-size:0.82rem;margin-top:2px;}
 .imp-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;}
 .imp-stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;}
@@ -3011,7 +3013,20 @@ function importDropCard(){
     '<div class="import-ico">'+ICONS.catalog+'</div>' +
     '<div><div class="import-title">Para facilitar a inclusão dos produtos, arraste sua planilha da Rhíza aqui e a gente faz o resto.</div>' +
     '<div class="import-sub">Ou clique para escolher o arquivo (.xlsx). Antes de gravar, mostramos um resumo para você conferir.</div></div>' +
-  '</div>';
+  '</div>' +
+  '<div class="import-get">Ainda não tem a planilha? <button class="link-btn" data-action="kit-download">Baixar a planilha da Rhíza</button> · vem em branco, é só preencher e arrastar aqui.</div>';
+}
+// a planilha fica num bucket privado: só baixa quem está logado com assinatura ativa
+var KIT_FILE = 'Planilha-Rhiza-Kit-Ficha-Tecnica-CMV.xlsx';
+async function downloadKit(){
+  if(!sb || !isAdmin()) return;
+  setToast('Preparando a planilha...');
+  try{
+    var r = await sb.storage.from('kit-rhiza').createSignedUrl(KIT_FILE, 120, {download: KIT_FILE});
+    if(r.error || !r.data || !r.data.signedUrl) throw (r.error || new Error('sem link'));
+    var a = document.createElement('a'); a.href = r.data.signedUrl; a.download = KIT_FILE; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+  }catch(e){ console.error(e); setToast('Não foi possível baixar agora. Fale com a Rhíza.'); }
 }
 document.addEventListener('dragover', function(e){
   var z = e.target && e.target.closest && e.target.closest('#import-drop');
@@ -3348,6 +3363,7 @@ document.addEventListener('click', function(e){
     if(action==='posto-pass'){ if(!isAdmin()) return; state.modal = {type:'posto-pass', posto: el.getAttribute('data-posto')}; renderModal(); var pi = document.getElementById('posto-pass-input'); if(pi) pi.focus(); return; }
     if(action==='import-pick'){ if(!isAdmin()) return; var inpF = document.getElementById('import-file'); if(inpF) inpF.click(); return; }
     if(action==='import-run'){ runImport(); return; }
+    if(action==='kit-download'){ downloadKit(); return; }
     if(action==='open-item-form'){ state.modal = {type:'item-form', id: el.getAttribute('data-id')||null}; renderModal(); return; }
     if(action==='open-supplier-form'){ state.modal = {type:'supplier-form', id: el.getAttribute('data-id')||null}; renderModal(); return; }
     if(action==='delete-item'){ state.modal = {type:'confirm-delete', kind:'item', id: el.getAttribute('data-id')}; renderModal(); return; }
