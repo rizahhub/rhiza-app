@@ -227,6 +227,22 @@ main{max-width:720px;margin:0 auto;padding-top:14px;}
 .segmented button{flex:1;border:none;background:transparent;padding:8px 6px;border-radius:8px;font-weight:700;font-size:0.8rem;color:var(--ink-dim);cursor:pointer;}
 .segmented button.active{background:var(--surface);color:var(--primary-strong);box-shadow:var(--shadow);}
 .fab-row{display:flex;justify-content:flex-end;margin-bottom:12px;}
+.import-drop{display:flex;gap:12px;align-items:center;border:2px dashed var(--line-strong);border-radius:var(--radius);padding:12px 14px;margin-bottom:12px;background:var(--surface);cursor:pointer;transition:background .15s,border-color .15s;}
+.import-drop:hover,.import-drop:focus-visible,.import-drop.drag{border-color:var(--accent);background:var(--accent-soft);outline:none;}
+.import-drop.big{padding:28px 18px;flex-direction:column;text-align:center;}
+.import-ico{flex:0 0 auto;width:40px;height:40px;border-radius:12px;background:var(--accent-soft);color:var(--accent-strong);display:flex;align-items:center;justify-content:center;}
+.import-ico svg{width:22px;height:22px;}
+.import-title{font-weight:600;line-height:1.3;}
+.import-sub{color:var(--ink-dim);font-size:0.82rem;margin-top:2px;}
+.imp-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;}
+.imp-stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;}
+.imp-stat b{display:block;font-size:1.3rem;}
+.imp-stat span{color:var(--ink-dim);font-size:0.72rem;}
+.imp-det{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:8px;font-size:0.88rem;}
+.imp-det summary{cursor:pointer;font-weight:600;}
+.imp-det ul{margin:8px 0 0 18px;max-height:180px;overflow:auto;}
+.imp-det.warn summary{color:var(--warning);}
+.imp-det.bad summary{color:var(--danger);}
 .modal-backdrop{position:fixed;inset:0;background:rgba(20,26,20,0.5);backdrop-filter:blur(2px);
   display:flex;align-items:flex-end;justify-content:center;z-index:50;animation:fade .15s ease;}
 @keyframes fade{from{opacity:0;}to{opacity:1;}}
@@ -551,6 +567,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 <div id="modal-root"></div>
 <div id="print-label"></div>
 <div class="toast-wrap"><div id="toast" class="toast"></div></div>
+<input type="file" id="import-file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
 
 <script id="seed-data" type="application/json">{"sectors": ["Bar", "Vinhos", "Cozinha"], "sectorCategories": {"Bar": ["CERVEJAS", "DESTILADOS", "XAROPES", "BEBIDAS NÃO ALCOÓLICAS", "FRUTAS", "DESCARTÁVEIS SALÃO"], "Vinhos": ["VINHO TINTO", "VINHO BRANCO", "VINHO ROSÉ", "ESPUMANTES"], "Cozinha": ["FARINHAS E MERCEARIA", "TEMPEROS SECOS E NOZES", "LATICÍNIOS", "PROTEÍNAS", "PEIXES E FRUTOS DO MAR", "CONGELADOS", "SORVETE E SOBREMESA", "FOLHAS E OVOS", "VEGETAIS E LEGUMES", "PRODUTOS DE LIMPEZA", "EMBALAGENS E DESCARTÁVEIS COZINHA", "DESCARTÁVEIS E EPI COZINHA"]}}</script>
 
@@ -1535,7 +1552,7 @@ function renderCatalogItems(){
     }).join('');
     return '<div class="category"><div class="category-head" style="cursor:default;"><h3>'+esc(SECTOR_LABEL[sector]||sector)+' · '+esc(cat)+'</h3></div><div class="category-body">'+rows+'</div></div>';
   }).join('');
-  return fab + (cq ? '<div class="section-intro" style="margin-bottom:10px">'+items.length+(items.length===1?' item encontrado':' itens encontrados')+'</div>' : '') + (body || '<div class="empty-state">'+ICONS.catalog+'<div>'+(cq ? 'Nenhum item encontrado para "'+esc(state.catSearch)+'".' : 'Nenhum item cadastrado ainda.')+'</div></div>');
+  return (cq ? '' : importDropCard()) + fab + (cq ? '<div class="section-intro" style="margin-bottom:10px">'+items.length+(items.length===1?' item encontrado':' itens encontrados')+'</div>' : '') + (body || '<div class="empty-state">'+ICONS.catalog+'<div>'+(cq ? 'Nenhum item encontrado para "'+esc(state.catSearch)+'".' : 'Nenhum item cadastrado ainda.')+'</div></div>');
 }
 
 function renderCatalogSuppliers(){
@@ -2058,6 +2075,7 @@ function renderModal(){
   var html = '';
   if(state.modal.type === 'note') html = modalNote(state.modal);
   else if(state.modal.type === 'item-form') html = modalItemForm(state.modal);
+  else if(state.modal.type === 'import') html = modalImport(state.modal);
   else if(state.modal.type === 'supplier-form') html = modalSupplierForm(state.modal);
   else if(state.modal.type === 'confirm-delete') html = modalConfirmDelete(state.modal);
   else if(state.modal.type === 'guided') html = modalGuided(state.modal);
@@ -2765,6 +2783,258 @@ async function finalizeCount(force){
   }catch(e){ console.error(e); setToast('Não foi possível salvar agora. Tente novamente.'); }
 }
 
+// ================= IMPORTAR PLANILHA DA RHÍZA (Kit Ficha Técnica + CMV) =================
+// Lê o .xlsx no próprio navegador (zip + XML), sem biblioteca externa.
+async function xlsxUnzip(buf){
+  var dv = new DataView(buf), u8 = new Uint8Array(buf), eocd = -1;
+  for(var i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 66000); i--){ if(dv.getUint32(i, true) === 0x06054b50){ eocd = i; break; } }
+  if(eocd < 0) throw new Error('arquivo');
+  var count = dv.getUint16(eocd + 10, true), p = dv.getUint32(eocd + 16, true), files = {}, dec = new TextDecoder();
+  for(var k = 0; k < count; k++){
+    if(dv.getUint32(p, true) !== 0x02014b50) break;
+    var method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+    var nlen = dv.getUint16(p + 28, true), xlen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true), loc = dv.getUint32(p + 42, true);
+    var name = dec.decode(u8.subarray(p + 46, p + 46 + nlen));
+    files[name] = {method: method, csize: csize, loc: loc};
+    p += 46 + nlen + xlen + clen;
+  }
+  return {
+    has: function(n){ return !!files[n]; },
+    text: async function(n){
+      var f = files[n]; if(!f) return null;
+      var start = f.loc + 30 + dv.getUint16(f.loc + 26, true) + dv.getUint16(f.loc + 28, true);
+      var data = u8.subarray(start, start + f.csize);
+      if(f.method === 0) return dec.decode(data);
+      var ds = new DecompressionStream('deflate-raw');
+      var out = await new Response(new Blob([data]).stream().pipeThrough(ds)).arrayBuffer();
+      return dec.decode(out);
+    }
+  };
+}
+function xmlDoc(t){ return new DOMParser().parseFromString(t, 'application/xml'); }
+function xmlAll(node, tag){ return Array.prototype.slice.call(node.getElementsByTagNameNS('*', tag)); }
+function colIndex(ref){ var m = /^([A-Z]+)/.exec(ref || ''); if(!m) return -1; var n = 0; for(var i = 0; i < m[1].length; i++) n = n*26 + (m[1].charCodeAt(i) - 64); return n - 1; }
+async function readXlsx(file){
+  var z = await xlsxUnzip(await file.arrayBuffer());
+  var shared = [];
+  var sst = await z.text('xl/sharedStrings.xml');
+  if(sst) shared = xmlAll(xmlDoc(sst), 'si').map(function(si){ return xmlAll(si, 't').map(function(t){ return t.textContent; }).join(''); });
+  var wbx = await z.text('xl/workbook.xml'); if(!wbx) throw new Error('arquivo');
+  var rels = {}, relx = await z.text('xl/_rels/workbook.xml.rels');
+  if(relx) xmlAll(xmlDoc(relx), 'Relationship').forEach(function(r){ rels[r.getAttribute('Id')] = r.getAttribute('Target'); });
+  var sheets = {};
+  var list = xmlAll(xmlDoc(wbx), 'sheet');
+  for(var i = 0; i < list.length; i++){
+    var s = list[i], rid = s.getAttribute('r:id') || s.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+    var target = rels[rid]; if(!target) continue;
+    var path = target.charAt(0) === '/' ? target.slice(1) : 'xl/' + target.replace(/^\.\//, '');
+    var xml = await z.text(path); if(!xml) continue;
+    var rows = [];
+    xmlAll(xmlDoc(xml), 'row').forEach(function(row){
+      var r = parseInt(row.getAttribute('r'), 10) - 1, cells = [];
+      xmlAll(row, 'c').forEach(function(c){
+        var t = c.getAttribute('t'), v = xmlAll(c, 'v')[0], val = null;
+        if(t === 's') val = v ? shared[parseInt(v.textContent, 10)] : null;
+        else if(t === 'inlineStr') val = xmlAll(c, 't').map(function(x){ return x.textContent; }).join('');
+        else val = v ? v.textContent : null;
+        var ci = colIndex(c.getAttribute('r')); if(ci >= 0) cells[ci] = val;
+      });
+      if(r >= 0) rows[r] = cells;
+    });
+    sheets[s.getAttribute('name')] = rows;
+  }
+  return sheets;
+}
+function findSheet(sheets, name){ var k = Object.keys(sheets).filter(function(n){ return normTxt(n).trim() === name; })[0]; return k ? sheets[k] : null; }
+// acha a linha de títulos e a coluna de cada campo (pelo texto do título, não pela letra)
+function headerMap(rows, firstTitle, fields){
+  for(var r = 0; r < Math.min(rows.length, 15); r++){
+    var row = rows[r] || [];
+    var titles = []; for(var c = 0; c < row.length; c++) titles[c] = normTxt(row[c]).trim();
+    if(titles.indexOf(firstTitle) === -1) continue;
+    var map = {row: r};
+    Object.keys(fields).forEach(function(key){
+      for(var c2 = 0; c2 < titles.length; c2++){ if(titles[c2] && titles[c2].indexOf(fields[key]) === 0){ map[key] = c2; break; } }
+    });
+    return map;
+  }
+  return null;
+}
+function cellTxt(row, ci){ if(ci === undefined || !row) return ''; var v = row[ci]; return v === null || v === undefined ? '' : String(v).trim(); }
+function sectorFromLabel(txt){
+  var t = normTxt(txt).trim(); if(!t) return null;
+  return SEED.sectors.filter(function(s){ return normTxt(s) === t || normTxt(SECTOR_LABEL[s] || s) === t; })[0] || null;
+}
+function unitFromTxt(txt){
+  var t = normTxt(txt).trim(); if(!t) return null;
+  return UNIT_OPTIONS.filter(function(u){ return normTxt(u) === t; })[0] || null;
+}
+
+async function analyzeRhizaSheet(file){
+  if(!/\.xlsx$/i.test(file.name || '')) return {erro: 'Esse arquivo não é .xlsx. Abra a planilha no Excel e use Salvar como > Pasta de Trabalho do Excel (.xlsx).'};
+  var sheets;
+  try{ sheets = await readXlsx(file); }catch(e){ console.error(e); return {erro: 'Não conseguimos abrir esse arquivo. Confira se é a planilha da Rhíza salva em .xlsx.'}; }
+  var ins = findSheet(sheets, 'insumos');
+  var hm = ins && headerMap(ins, 'insumo', {product:'insumo', unitBuy:'unidade', sector:'setor', category:'categoria', supplier:'fornecedor', minStock:'estoque minimo', unit:'como conta'});
+  if(!hm) return {erro: 'Não achamos a aba Insumos da planilha da Rhíza nesse arquivo.'};
+  if(hm.sector === undefined) return {erro: 'Essa planilha é de uma versão antiga, sem as colunas "Para o sistema" (setor, categoria, fornecedor...). Baixe a versão nova do kit, copie seus insumos para ela e tente de novo.'};
+
+  var supByName = {};
+  suppliersArray().forEach(function(s){ supByName[normTxt(s.name).trim()] = s; });
+  var newSup = {}, newSupOrder = [];
+  function wantSupplier(name, extra){
+    var key = normTxt(name).trim(); if(!key || supByName[key]) return;
+    if(!newSup[key]){ newSup[key] = Object.assign({name: name}, extra || {}); newSupOrder.push(key); }
+    else if(extra) Object.keys(extra).forEach(function(k){ if(extra[k] && !newSup[key][k]) newSup[key][k] = extra[k]; });
+  }
+  var fo = findSheet(sheets, 'fornecedores');
+  var fm = fo && headerMap(fo, 'fornecedor', {name:'fornecedor', contact:'contato', cnpj:'cnpj', notes:'observ'});
+  if(fm){
+    for(var r = fm.row + 1; r < fo.length; r++){
+      var fr = fo[r], nm = cellTxt(fr, fm.name); if(!nm) continue;
+      wantSupplier(nm, {contact: cellTxt(fr, fm.contact) || null, cnpj: cellTxt(fr, fm.cnpj) || null, notes: cellTxt(fr, fm.notes) || null});
+    }
+  }
+
+  var existing = {};
+  itemsArray().forEach(function(it){ existing[normTxt(it.product).trim()] = it; });
+  var novos = [], jaExistem = [], semSetor = [], incompletos = [], seen = {};
+  for(var i = hm.row + 1; i < ins.length; i++){
+    var row = ins[i], product = cellTxt(row, hm.product);
+    if(!product) continue;
+    var key = normTxt(product).trim();
+    if(seen[key]) continue; seen[key] = true;
+    if(existing[key]){ jaExistem.push(product); continue; }
+    var sector = sectorFromLabel(cellTxt(row, hm.sector));
+    if(!sector){ semSetor.push(product); continue; }
+    var supplier = cellTxt(row, hm.supplier);
+    var unit = unitFromTxt(cellTxt(row, hm.unit)) || unitFromTxt(cellTxt(row, hm.unitBuy)) || 'un';
+    var it = {
+      product: product, sector: sector,
+      category: (cellTxt(row, hm.category) || 'OUTROS').toUpperCase(),
+      unit: unit, minStock: num(cellTxt(row, hm.minStock)), supplierName: supplier || null
+    };
+    var falta = [];
+    if(!cellTxt(row, hm.category)) falta.push('categoria');
+    if(!supplier) falta.push('fornecedor');
+    if(it.minStock === null) falta.push('mínimo');
+    if(!cellTxt(row, hm.unit)) falta.push('como conta');
+    if(falta.length) incompletos.push(product + ' (falta ' + falta.join(', ') + ')');
+    if(supplier) wantSupplier(supplier);
+    novos.push(it);
+  }
+  return {arquivo: file.name, novos: novos, jaExistem: jaExistem, semSetor: semSetor, incompletos: incompletos,
+    fornecedores: newSupOrder.map(function(k){ return newSup[k]; })};
+}
+
+async function handleImportFile(file){
+  if(!file || !isAdmin()) return;
+  state.modal = {type: 'import', loading: true}; renderModal();
+  var res = await analyzeRhizaSheet(file);
+  state.modal = {type: 'import', res: res}; renderModal();
+}
+
+function importList(title, arr, tone){
+  if(!arr.length) return '';
+  var show = arr.slice(0, 30).map(function(t){ return '<li>'+esc(t)+'</li>'; }).join('') + (arr.length > 30 ? '<li>e mais '+(arr.length-30)+'...</li>' : '');
+  return '<details class="imp-det'+(tone?' '+tone:'')+'"><summary>'+title+'</summary><ul>'+show+'</ul></details>';
+}
+function modalImport(m){
+  var head = '<div class="sheet-head"><h2>Importar planilha da Rhíza</h2><button class="icon-btn" data-action="close-modal" aria-label="Fechar">'+ICONS.close+'</button></div>';
+  if(m.loading) return '<div class="modal-sheet" data-stop="1">'+head+'<p class="section-intro">Lendo a planilha...</p></div>';
+  if(m.saving) return '<div class="modal-sheet" data-stop="1">'+head+'<p class="section-intro">Cadastrando os produtos... não feche esta tela.</p></div>';
+  var r = m.res || {};
+  if(r.erro) return '<div class="modal-sheet" data-stop="1">'+head+'<div class="banner banner-warning"><div>'+esc(r.erro)+'</div></div><div class="modal-actions"><button class="btn btn-ghost" data-action="close-modal">Fechar</button></div></div>';
+  var stat = function(n, label){ return '<div class="imp-stat"><b>'+n+'</b><span>'+label+'</span></div>'; };
+  var nada = !r.novos.length && !(temModulo('fornecedores') && r.fornecedores.length);
+  return '<div class="modal-sheet" data-stop="1">' + head +
+    '<p class="section-intro">Arquivo: '+esc(r.arquivo)+'. Confira o resumo antes de importar.</p>' +
+    '<div class="imp-stats">' + stat(r.novos.length, r.novos.length===1?'produto novo':'produtos novos') + stat(temModulo('fornecedores') ? r.fornecedores.length : 0, r.fornecedores.length===1 && temModulo('fornecedores')?'fornecedor novo':'fornecedores novos') +
+      stat(r.jaExistem.length, 'já existem') + stat(r.semSetor.length, 'sem setor') + '</div>' +
+    importList('Produtos novos ('+r.novos.length+')', r.novos.map(function(it){ return it.product + ' · ' + (SECTOR_LABEL[it.sector]||it.sector) + ' · ' + it.category; })) +
+    (temModulo('fornecedores') ? importList('Fornecedores novos ('+r.fornecedores.length+')', r.fornecedores.map(function(s){ return s.name; })) : '') +
+    importList('Entram, mas faltam dados ('+r.incompletos.length+'): dá para completar depois no Catálogo', r.incompletos, 'warn') +
+    importList('Já existem no sistema, não mexemos ('+r.jaExistem.length+')', r.jaExistem) +
+    importList('Ficam de fora porque não têm setor ('+r.semSetor.length+'): preencha o setor na planilha e importe de novo', r.semSetor, 'bad') +
+    '<div class="modal-actions">' +
+      '<button class="btn btn-ghost" data-action="close-modal">Cancelar</button>' +
+      (nada ? '' : '<button class="btn btn-primary" data-action="import-run">'+(r.novos.length ? 'Importar '+r.novos.length+(r.novos.length===1?' produto':' produtos') : 'Importar fornecedores')+'</button>') +
+    '</div></div>';
+}
+
+async function runImport(){
+  var m = state.modal; if(!m || m.type !== 'import' || !m.res || m.saving || !isAdmin()) return;
+  var r = m.res; m.saving = true; renderModal();
+  try{
+    var supIdByName = {};
+    suppliersArray().forEach(function(s){ supIdByName[normTxt(s.name).trim()] = s.id; });
+    var now = new Date().toISOString();
+    // sem o módulo Fornecedores (plano Essencial) o banco não deixa criar fornecedor: o nome fica só no produto
+    var podeForn = temModulo('fornecedores');
+    var supRows = (podeForn ? r.fornecedores : []).map(function(s){
+      var id = slugify(s.name) + '-' + Math.random().toString(36).slice(2,6);
+      supIdByName[normTxt(s.name).trim()] = id;
+      return {id: id, data: {name: s.name, contact: s.contact || null, cnpj: s.cnpj || null, notes: s.notes || null, createdAt: now}};
+    });
+    var order = {};
+    var itemRows = r.novos.map(function(it){
+      var k = it.sector + '|' + it.category; order[k] = (order[k] || 0) + 1;
+      var sid = it.supplierName ? supIdByName[normTxt(it.supplierName).trim()] || null : null;
+      var data = {product: it.product, sector: it.sector, category: it.category, unit: it.unit, minStock: it.minStock,
+        supplierId: sid, supplierName: it.supplierName || null, notes: null, daily: false, packSize: null, barcodes: [],
+        order: 9000 + order[k], currentCount: null, lastCountedAt: null, lastSessionId: null, createdAt: now};
+      return {id: slugify(it.sector+'-'+it.category+'-'+it.product) + '-' + Math.random().toString(36).slice(2,6), data: data};
+    });
+    if(db){
+      var sRows = supRows.map(function(x){ var o = toRow(SUP_MAP, x.data); o.id = x.id; return o; });
+      for(var a = 0; a < sRows.length; a += 200) check(await sb.from('suppliers').insert(sRows.slice(a, a + 200)));
+      var iRows = itemRows.map(function(x){ var o = toRow(ITEM_MAP, x.data); o.id = x.id; return o; });
+      for(var b = 0; b < iRows.length; b += 200) check(await sb.from('items').insert(iRows.slice(b, b + 200)));
+      await loadTable('suppliers'); await loadTable('items');
+    } else {
+      supRows.forEach(function(x){ state.suppliers[x.id] = Object.assign({id: x.id}, x.data); });
+      itemRows.forEach(function(x){ state.items[x.id] = Object.assign({id: x.id}, x.data); });
+    }
+    state.modal = null; state.catalogSeg = 'itens'; render(); renderModal();
+    setToast(itemRows.length + (itemRows.length === 1 ? ' produto importado.' : ' produtos importados.'));
+  }catch(e){
+    console.error(e);
+    m.saving = false; m.res.erro = 'Não foi possível importar agora (' + (e.message || 'erro') + '). Nada foi perdido: tente de novo em instantes.';
+    renderModal();
+  }
+}
+
+function importDropCard(){
+  if(!isAdmin()) return '';
+  var vazio = !itemsArray().length;
+  return '<div class="import-drop'+(vazio?' big':'')+'" id="import-drop" data-action="import-pick" role="button" tabindex="0">' +
+    '<div class="import-ico">'+ICONS.catalog+'</div>' +
+    '<div><div class="import-title">Para facilitar a inclusão dos produtos, arraste sua planilha da Rhíza aqui e a gente faz o resto.</div>' +
+    '<div class="import-sub">Ou clique para escolher o arquivo (.xlsx). Antes de gravar, mostramos um resumo para você conferir.</div></div>' +
+  '</div>';
+}
+document.addEventListener('dragover', function(e){
+  var z = e.target && e.target.closest && e.target.closest('#import-drop');
+  if(z){ e.preventDefault(); z.classList.add('drag'); }
+});
+document.addEventListener('dragleave', function(e){
+  var z = e.target && e.target.closest && e.target.closest('#import-drop');
+  if(z && !z.contains(e.relatedTarget)) z.classList.remove('drag');
+});
+document.addEventListener('drop', function(e){
+  var z = e.target && e.target.closest && e.target.closest('#import-drop');
+  if(!z) return;
+  e.preventDefault(); z.classList.remove('drag');
+  var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+  if(f) handleImportFile(f);
+});
+document.addEventListener('change', function(e){
+  if(e.target && e.target.id === 'import-file'){ var f = e.target.files && e.target.files[0]; e.target.value = ''; if(f) handleImportFile(f); }
+});
+document.addEventListener('keydown', function(e){
+  if((e.key === 'Enter' || e.key === ' ') && e.target && e.target.id === 'import-drop'){ e.preventDefault(); var inp = document.getElementById('import-file'); if(inp) inp.click(); }
+});
+
 async function saveItemForm(form){
   var fd = new FormData(form);
   var id = form.getAttribute('data-id');
@@ -3076,6 +3346,8 @@ document.addEventListener('click', function(e){
     }
     if(action==='catalog-seg'){ state.catalogSeg = el.getAttribute('data-seg'); if(state.catalogSeg === 'acessos') state.postos = null; render(); return; }
     if(action==='posto-pass'){ if(!isAdmin()) return; state.modal = {type:'posto-pass', posto: el.getAttribute('data-posto')}; renderModal(); var pi = document.getElementById('posto-pass-input'); if(pi) pi.focus(); return; }
+    if(action==='import-pick'){ if(!isAdmin()) return; var inpF = document.getElementById('import-file'); if(inpF) inpF.click(); return; }
+    if(action==='import-run'){ runImport(); return; }
     if(action==='open-item-form'){ state.modal = {type:'item-form', id: el.getAttribute('data-id')||null}; renderModal(); return; }
     if(action==='open-supplier-form'){ state.modal = {type:'supplier-form', id: el.getAttribute('data-id')||null}; renderModal(); return; }
     if(action==='delete-item'){ state.modal = {type:'confirm-delete', kind:'item', id: el.getAttribute('data-id')}; renderModal(); return; }
