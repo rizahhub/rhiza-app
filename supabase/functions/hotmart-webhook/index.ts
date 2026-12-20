@@ -74,6 +74,14 @@ Deno.serve(async (req) => {
 
   if (!email) { await registrar(evento, undefined, null, "ignorado: sem e-mail", body); return Response.json({ ok: true }); }
 
+  // Venda avulsa (ex.: Kit Ficha Técnica + CMV): não é assinatura e não tem plano do sistema.
+  // Só anota para o Painel Rhíza; nunca cria nem mexe em restaurante.
+  const ehAssinatura = !!(d?.subscription || assinante || planoAtual || pick(d, ["subscriber.code", "plan.name", "new_plan.name"]));
+  if (!ehAssinatura && !(await modulosDoPlano(planoChaves))) {
+    await registrar(evento, email, null, "venda avulsa: nada a liberar no sistema", body);
+    return Response.json({ ok: true });
+  }
+
   const { data: rest } = await sb.from("restaurantes").select("*").ilike("hotmart_email", email).maybeSingle();
 
   try {
