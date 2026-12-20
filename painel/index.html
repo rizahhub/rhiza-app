@@ -200,6 +200,7 @@ function vendas(eventos) {
   const porTx = new Map(), carrinho = [], cancelAssin = [];
   for (const e of eventos.slice().sort((a, b) => new Date(a.recebido_em) - new Date(b.recebido_em))) {
     const d = (e.payload && e.payload.data) || {};
+    if (/test postback|^product name/i.test(String(get(d, 'product.name') || ''))) continue; // avisos de teste da Hotmart
     if (e.evento === 'PURCHASE_OUT_OF_SHOPPING_CART') {
       carrinho.push({ quando: e.recebido_em, nome: get(d, 'buyer.name'), email: e.email || get(d, 'buyer.email'), telefone: get(d, 'buyer.phone') || get(d, 'buyer.checkout_phone'), produto: get(d, 'product.name') });
       continue;
