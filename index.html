@@ -547,6 +547,65 @@ main.wide{max-width:1080px;}
 .lbl-steps{margin:0;padding-left:20px;font-size:.84rem;color:var(--ink-dim);line-height:1.5;}
 .lbl-steps li{margin-bottom:8px;}
 .lbl-steps b{color:var(--ink);}
+
+/* personalização: boas-vindas, cores, setores, acessos */
+.bv-card{max-width:520px;}
+.bv-wrap{padding:24px 14px;}
+.rf-help{font-size:.8rem;color:var(--ink-dim);margin:2px 0 8px;}
+.cor-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.cor-opt{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:.85rem;font-weight:600;cursor:pointer;}
+.cor-opt span{width:20px;height:20px;border-radius:50%;flex:none;}
+.cor-opt.active{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset;}
+.rf-setor{display:flex;gap:6px;align-items:center;margin-bottom:6px;}
+.rf-setor input,.rf-add input{flex:1;}
+.rf-add{display:flex;gap:6px;align-items:center;margin-top:4px;}
+.rf-sug{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.rf-sug .chip{font-size:.78rem;padding:5px 10px;}
+.acc-login{font-family:var(--font-mono);font-size:.8rem;color:var(--ink);}
+.acc-btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;}
+.acc-dados{padding:12px 14px;margin-bottom:12px;}
+.acc-dados div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);}
+.acc-dados div:first-child{border-top:none;}
+.acc-dados span{color:var(--ink-dim);font-size:.8rem;}
+.acc-dados b{font-family:var(--font-mono);}
+.pn-user{display:flex;align-items:center;gap:4px;}
+.pn-user input{flex:1;min-width:0;}
+.pn-user span{font-family:var(--font-mono);font-size:.8rem;color:var(--ink-dim);word-break:break-all;}
+.acc-passo{background:var(--bg-raised);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:.85rem;}
+.acc-passo ol{margin:6px 0 0 18px;padding:0;}
+.acc-passo li{margin:3px 0;}
+
+/* vitrine dos extras */
+.tab-btn{position:relative;}
+.tab-lock{position:absolute;top:3px;right:50%;margin-right:-18px;width:14px;height:14px;border-radius:50%;background:var(--accent);color:#1C1712;display:flex;align-items:center;justify-content:center;}
+.tab-lock svg{width:9px;height:9px;}
+a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;}
+.vt-head{background:var(--bg-raised);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px;}
+.vt-head h3{font-size:1.35rem;margin:6px 0 4px;}
+.vt-head p{color:var(--ink-dim);margin:0;}
+.vt-badge{display:inline-block;font-family:var(--font-mono);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;background:var(--accent);color:#1C1712;padding:3px 9px;border-radius:999px;font-weight:600;}
+.vt-sub{font-size:.78rem;font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--ink-dim);margin:0 0 8px;font-weight:500;}
+.vt-mock{position:relative;border:1px dashed var(--line-strong);border-radius:16px;padding:14px;margin-bottom:16px;pointer-events:none;user-select:none;}
+.vt-mock-tag{position:absolute;top:-10px;right:12px;background:var(--surface);border:1px solid var(--line-strong);border-radius:999px;font-size:.68rem;padding:2px 9px;color:var(--ink-dim);}
+.vt-chips{display:flex;gap:6px;margin-bottom:10px;}
+.vt-row{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px;}
+.vt-row small{display:block;color:var(--ink-dim);font-size:.75rem;}
+.vt-mov{font-size:.78rem;font-weight:700;padding:4px 8px;border-radius:8px;white-space:nowrap;}
+.vt-mov.in{background:var(--ok-soft);color:var(--ok);}
+.vt-mov.out{background:var(--danger-soft);color:var(--danger);}
+.vt-agora{text-align:right;font-size:.7rem;color:var(--ink-dim);line-height:1.2;}
+.vt-agora b{font-size:.95rem;color:var(--ink);}
+.vt-label{background:#fff;color:#111;border-radius:6px;padding:12px 14px;margin:0 auto 12px;max-width:250px;font-family:var(--font-mono);font-size:.78rem;line-height:1.5;box-shadow:0 6px 18px -8px rgba(0,0,0,.5);}
+.vt-label b{display:block;font-size:.95rem;}
+.vt-label span{display:inline-block;border:1px solid #111;padding:0 6px;font-size:.68rem;margin:2px 0 4px;}
+.vt-label small{display:block;color:#555;margin-top:4px;}
+.vt-mock .lbl-row{margin-bottom:6px;}
+.vt-pontos{list-style:none;padding:0;margin:0 0 16px;}
+.vt-pontos li{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px;font-size:.9rem;}
+.vt-pontos svg{width:18px;height:18px;flex:none;color:var(--accent);margin-top:2px;}
+.vt-cta{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:20px;}
+.vt-preco{text-align:center;margin-bottom:10px;color:var(--ink-dim);}
+.vt-preco b{color:var(--ink);font-size:1.3rem;}
 </style>
 </head>
 <body>
@@ -627,7 +686,7 @@ var state = {
   items: {}, suppliers: {}, sessions: [],
   draft: {}, packDraft: {}, collapsed: {}, responsavel: '', historyOpen: {},
   online: 'connecting', modal: null, scopedSector: null,
-  routes: {}, scanAdd: false, auth: 'checking', userEmail: '', countKind: 'completa', kindLocked: false, shareNumbers: ['17 98171-4454', '17 99617-5706']
+  routes: {}, scanAdd: false, auth: 'checking', userEmail: '', countKind: 'completa', kindLocked: false, shareNumbers: []
 };
 state.extras = []; state.extrasReady = false;
 state.moves = []; state.movesReady = false; state.userId = '';
@@ -906,7 +965,7 @@ function postoName(){ var u = String(state.userEmail||'').split('@')[0].split('.
 var EQUIPE_TABS = {count:1, moves:1, labels:1, history:1};
 // Setor de cada posto (mudar aqui quando setorizar melhor)
 var POSTO_SECTOR = {bar:'Bar', vinhos:'Vinhos', cozinha:'Cozinha', sobremesas:'Sobremesas', proteinas:'Proteinas', massas:'Massas'};
-function lockedSector(){ if(!isEquipe()) return null; return POSTO_SECTOR[String(state.userEmail||'').split('@')[0].split('.')[0].toLowerCase()] || null; }
+function lockedSector(){ if(!isEquipe()) return null; if(state.conta && state.conta.setor) return state.conta.setor; return POSTO_SECTOR[String(state.userEmail||'').split('@')[0].split('.')[0].toLowerCase()] || null; }
 
 function onSignedIn(session){
   if(state.auth === 'signed-in') return;
@@ -925,6 +984,7 @@ async function carregarConta(){
   }catch(e){ console.error(e); state.contaMsg = 'Não foi possível carregar sua conta. Confira a internet e atualize a página.'; render(); return; }
   if(!state.conta){ state.contaMsg = 'Este login ainda não está ligado a nenhum restaurante. Fale com a Rhíza.'; render(); return; }
   if(!state.conta.ativo){ state.contaMsg = 'O acesso de ' + state.conta.nome + ' está pausado. Confira o pagamento da assinatura ou fale com a Rhíza.'; render(); return; }
+  aplicarConta();
   if(!state.responsavel && !isEquipe()) state.responsavel = state.userEmail.split('@')[0];
   if(!tabLiberada(state.tab)){ var abas = ['count','moves','orders','catalog','labels','history']; for(var i=0;i<abas.length;i++){ if(tabLiberada(abas[i]) && (!isEquipe() || EQUIPE_TABS[abas[i]])){ state.tab = abas[i]; break; } } }
   if(isAdmin() && !state.scopedSector && !state.homeSeen){ state.tab = 'home'; state.homeSeen = true; }
@@ -933,7 +993,7 @@ async function carregarConta(){
   loadAll().then(subscribeRealtime);
 }
 function onSignedOut(){
-  state.auth = 'signed-out'; db = null; state.conta = null; state.contaMsg = null;
+  state.auth = 'signed-out'; db = null; state.conta = null; state.contaMsg = null; state.restForm = null; state.postos = undefined; aplicarCor(null);
   state.items = {}; state.suppliers = {}; state.sessions = []; state.modal = null; state.extras = []; state.moves = []; state.movesReady = false;
   state.labelProducts = {}; state.labelRules = {}; state.labelItems = {}; state.labelQueue = {};
   if(channel && sb){ sb.removeChannel(channel); channel = null; }
@@ -1012,9 +1072,301 @@ function renderLogin(){
       '<button class="btn btn-primary btn-block" type="submit">Entrar</button>' +
     '</form>' +
     '<p class="login-help"><button type="button" class="link-btn" data-action="esqueci-senha">Esqueci minha senha</button></p>' +
-    '<p class="login-help">Gerência entra com o e-mail. Postos entram com posto.código (ex.: bar.cedro). Sem acesso? Peça para a gerência.</p>' +
+    '<p class="login-help">Gerência entra com o e-mail. Equipe entra com setor.código (ex.: bar.seurestaurante). Sem acesso? Peça para a gerência.</p>' +
     '<p class="login-sign">Gestão com raiz.</p>' +
   '</div></div>';
+}
+
+// ================= PERSONALIZAÇÃO (nome, cor, setores) =================
+var SETORES_PADRAO = SEED.sectors.slice();
+var SUGESTOES_SETOR = ['Bar','Cozinha','Vinhos','Confeitaria','Salão','Estoque seco','Câmara fria','Hortifrúti','Limpeza','Descartáveis'];
+var CORES = {
+  seiva:  {nome:'Seiva',  acc:'#E9A93A', accS:'#7A5236', accD:'#F0C374', prim:'#1E2B22'},
+  tomate: {nome:'Tomate', acc:'#E0603F', accS:'#9C3A22', accD:'#F2937A', prim:'#3A1E18'},
+  oliva:  {nome:'Oliva',  acc:'#9AAB3F', accS:'#5E6B1E', accD:'#C2D16E', prim:'#2B3519'},
+  mar:    {nome:'Mar',    acc:'#3E8ED0', accS:'#1F5A8C', accD:'#7DB6E6', prim:'#16283C'},
+  vinho:  {nome:'Vinho',  acc:'#B8466A', accS:'#7D2343', accD:'#DE7F9E', prim:'#36141F'},
+  ameixa: {nome:'Ameixa', acc:'#8B6CD1', accS:'#563C9A', accD:'#B7A2EA', prim:'#251C3A'}
+};
+var _darkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+function aplicarCor(cor){
+  var c = CORES[cor] || null, st = document.documentElement.style;
+  ['--accent','--accent-strong','--root','--primary','--primary-strong'].forEach(function(v){ st.removeProperty(v); });
+  if(!c || cor === 'seiva') return;
+  var dark = document.documentElement.getAttribute('data-theme') === 'dark' || (!document.documentElement.getAttribute('data-theme') && _darkMq && _darkMq.matches);
+  st.setProperty('--accent', c.acc); st.setProperty('--root', c.acc);
+  st.setProperty('--accent-strong', dark ? c.accD : c.accS);
+  if(!dark){ st.setProperty('--primary', c.prim); st.setProperty('--primary-strong', c.prim); }
+}
+if(_darkMq && _darkMq.addEventListener) _darkMq.addEventListener('change', function(){ aplicarCor(state.conta && state.conta.cor); });
+function aplicarConta(){
+  var c = state.conta || {};
+  var lista = (c.setores && c.setores.length) ? c.setores.slice() : SETORES_PADRAO.slice();
+  SEED.sectors = lista;
+  lista.forEach(function(s){
+    if(!SECTOR_LABEL[s]) SECTOR_LABEL[s] = s;
+    if(!SEED.sectorCategories[s]) SEED.sectorCategories[s] = [];
+    if(!state.draft[s]) state.draft[s] = {};
+    if(!state.collapsed[s]) state.collapsed[s] = {};
+  });
+  if(lista.indexOf(state.sector) === -1) state.sector = lista[0];
+  aplicarCor(c.cor);
+}
+function precisaBoasVindas(){ return isAdmin() && state.conta && state.conta.configurado === false; }
+function slugCurto(s){ return slugify(s).slice(0, 30).replace(/-+$/, ''); }
+function novoFormRest(modo){
+  var c = state.conta || {};
+  var setores = (c.setores && c.setores.length) ? c.setores.slice() : (modo === 'boas-vindas' ? ['Bar','Cozinha'] : SEED.sectors.slice());
+  var nomeIni = c.nome || '';
+  return {modo: modo, nome: nomeIni, cor: c.cor || 'seiva',
+    setores: setores.map(function(s){ return {orig: (c.setores && c.setores.length) ? s : null, nome: s}; }),
+    slug: modo === 'boas-vindas' ? slugCurto(nomeIni) : (c.slug || ''), slugMexido: false, salvando: false, erro: ''};
+}
+function restFormHtml(f){
+  var podeSlug = f.modo === 'boas-vindas' || !(state.postos && state.postos.length);
+  var cores = Object.keys(CORES).map(function(k){
+    return '<button type="button" class="cor-opt'+(f.cor===k?' active':'')+'" data-action="rf-cor" data-cor="'+k+'" aria-label="Cor '+CORES[k].nome+'"><span style="background:'+CORES[k].acc+'"></span>'+CORES[k].nome+'</button>';
+  }).join('');
+  var usados = f.setores.map(function(s){ return normTxt(s.nome).trim(); });
+  var linhas = f.setores.map(function(s, i){
+    return '<div class="rf-setor"><input type="text" maxlength="30" data-rf-setor="'+i+'" value="'+esc(s.nome)+'" aria-label="Nome do setor">' +
+      '<button type="button" class="icon-btn" data-action="rf-del" data-i="'+i+'" aria-label="Tirar setor">'+ICONS.close+'</button></div>';
+  }).join('');
+  var sug = SUGESTOES_SETOR.filter(function(s){ return usados.indexOf(normTxt(s)) === -1; }).map(function(s){
+    return '<button type="button" class="chip" data-action="rf-sug" data-nome="'+esc(s)+'">+ '+esc(s)+'</button>';
+  }).join('');
+  return '' +
+  '<form id="rest-form" autocomplete="off">' +
+    '<div class="field"><label for="rf-nome">Nome do restaurante</label><input id="rf-nome" type="text" maxlength="60" required value="'+esc(f.nome)+'" placeholder="Ex.: Cantina da Vila"></div>' +
+    '<div class="field"><label>Cor do sistema</label><div class="cor-grid">'+cores+'</div></div>' +
+    '<div class="field"><label>Setores do estoque</label>' +
+      '<p class="rf-help">Cada setor tem a sua contagem e pode ter um login para a equipe. Toque no nome para mudar.</p>' +
+      linhas +
+      '<div class="rf-add"><input type="text" id="rf-novo" maxlength="30" placeholder="Outro setor (ex.: Pizzaria)"><button type="button" class="btn btn-ghost btn-sm" data-action="rf-add">Adicionar</button></div>' +
+      (sug ? '<div class="rf-sug">'+sug+'</div>' : '') +
+    '</div>' +
+    (podeSlug
+      ? '<div class="field"><label for="rf-slug">Código da equipe</label><input id="rf-slug" type="text" maxlength="40" value="'+esc(f.slug)+'" autocapitalize="none" spellcheck="false">' +
+        '<p class="rf-help">É o que a equipe digita depois do setor para entrar. Ex.: <b id="rf-slug-ex">'+esc((f.setores[0] ? slugCurto(f.setores[0].nome) : 'bar') + '.' + (f.slug || 'seurestaurante'))+'</b></p></div>'
+      : '<p class="rf-help">Código da equipe: <b>'+esc(f.slug)+'</b> (não muda depois que a equipe já tem login).</p>') +
+    (f.erro ? '<div class="login-error">'+esc(f.erro)+'</div>' : '') +
+    '<button class="btn btn-primary btn-block" type="submit"'+(f.salvando?' disabled':'')+'>'+(f.salvando ? 'Salvando...' : (f.modo === 'boas-vindas' ? 'Começar' : 'Salvar'))+'</button>' +
+  '</form>';
+}
+function renderBoasVindas(){
+  if(!state.restForm || state.restForm.modo !== 'boas-vindas') state.restForm = novoFormRest('boas-vindas');
+  return '<div class="login-wrap bv-wrap"><div class="login-card bv-card">' +
+    '<div class="login-brand">' + ICONS.leaf + '<div><h1>Boas-vindas!</h1><div class="sub">Vamos deixar o sistema com a cara do seu restaurante</div></div></div>' +
+    '<p class="login-help" style="margin-top:0">Leva 1 minuto. Dá para mudar tudo depois em Catálogo &gt; Restaurante.</p>' +
+    restFormHtml(state.restForm) +
+  '</div></div>';
+}
+function renderRestAjustes(){
+  if(!state.restForm || state.restForm.modo !== 'ajustes') state.restForm = novoFormRest('ajustes');
+  if(state.postos === undefined && !state.postosLoading) loadPostos();
+  return '<div class="card" style="padding:16px">' + restFormHtml(state.restForm) + '</div>';
+}
+function rfRerender(){
+  if(precisaBoasVindas()) document.getElementById('app').innerHTML = renderBoasVindas();
+  else render();
+}
+async function salvarRestForm(){
+  var f = state.restForm; if(!f || f.salvando) return;
+  var nomeEl = document.getElementById('rf-nome'); if(nomeEl) f.nome = nomeEl.value;
+  var lista = f.setores.map(function(s){ return String(s.nome||'').trim(); }).filter(Boolean);
+  if(String(f.nome||'').trim().length < 2){ f.erro = 'Digite o nome do restaurante.'; rfRerender(); return; }
+  if(!lista.length){ f.erro = 'Escolha pelo menos um setor.'; rfRerender(); return; }
+  f.salvando = true; f.erro = ''; rfRerender();
+  try{
+    // renomeios primeiro (levam itens e contagens junto)
+    for(var i = 0; i < f.setores.length; i++){
+      var s = f.setores[i], novo = String(s.nome||'').trim();
+      if(s.orig && novo && novo !== s.orig){
+        var rr = await sb.rpc('renomear_setor', {antigo: s.orig, novo: novo});
+        if(rr.error) throw rr.error;
+        s.orig = novo;
+      }
+    }
+    var podeSlug = f.modo === 'boas-vindas' || !(state.postos && state.postos.length);
+    var r = await sb.rpc('configurar_restaurante', {p_nome: f.nome, p_cor: f.cor, p_setores: lista, p_slug: podeSlug ? (f.slug || null) : null});
+    if(r.error) throw r.error;
+    if(r.data) state.conta = r.data;
+    var eraBV = f.modo === 'boas-vindas';
+    state.restForm = null;
+    aplicarConta();
+    if(eraBV){ state.tab = 'home'; setToast('Tudo pronto! Agora cadastre seus itens no Catálogo.'); }
+    else setToast('Dados do restaurante salvos.');
+    render();
+  }catch(e){
+    console.error(e);
+    f.salvando = false;
+    f.erro = /function|schema cache/i.test(e.message||'') ? 'Essa parte ainda está sendo ligada. Tente de novo em alguns minutos.' : (e.message || 'Não foi possível salvar.');
+    rfRerender();
+  }
+}
+document.addEventListener('click', function(e){
+  var el = e.target.closest('[data-action^="rf-"]'); if(!el || !state.restForm) return;
+  var f = state.restForm, a = el.getAttribute('data-action');
+  var nomeEl = document.getElementById('rf-nome'); if(nomeEl) f.nome = nomeEl.value;
+  if(a === 'rf-cor'){ f.cor = el.getAttribute('data-cor'); aplicarCor(f.cor); rfRerender(); return; }
+  if(a === 'rf-del'){ var i = +el.getAttribute('data-i'); if(f.setores.length <= 1){ setToast('Precisa ter pelo menos um setor.'); return; } f.setores.splice(i, 1); rfRerender(); return; }
+  if(a === 'rf-sug' || a === 'rf-add'){
+    var nome = a === 'rf-sug' ? el.getAttribute('data-nome') : String((document.getElementById('rf-novo')||{}).value||'').trim();
+    if(!nome) return;
+    if(f.setores.some(function(s){ return normTxt(s.nome).trim() === normTxt(nome).trim(); })){ setToast('Esse setor já está na lista.'); return; }
+    if(f.setores.length >= 12){ setToast('No máximo 12 setores.'); return; }
+    f.setores.push({orig: null, nome: nome}); rfRerender(); return;
+  }
+});
+document.addEventListener('input', function(e){
+  var f = state.restForm; if(!f) return;
+  if(e.target.id === 'rf-nome'){
+    f.nome = e.target.value;
+    if(f.modo === 'boas-vindas' && !f.slugMexido){ f.slug = slugCurto(f.nome); var se = document.getElementById('rf-slug'); if(se) se.value = f.slug; }
+  } else if(e.target.id === 'rf-slug'){ f.slug = e.target.value.toLowerCase(); f.slugMexido = true; }
+  else if(e.target.hasAttribute && e.target.hasAttribute('data-rf-setor')){ var s = f.setores[+e.target.getAttribute('data-rf-setor')]; if(s) s.nome = e.target.value; }
+  else return;
+  var ex = document.getElementById('rf-slug-ex');
+  if(ex) ex.textContent = (f.setores[0] ? slugCurto(f.setores[0].nome) : 'bar') + '.' + (f.slug || 'seurestaurante');
+});
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Enter' && e.target && e.target.id === 'rf-novo'){ e.preventDefault(); var b = document.querySelector('[data-action="rf-add"]'); if(b) b.click(); }
+});
+document.addEventListener('submit', function(e){
+  if(e.target.id === 'rest-form'){ e.preventDefault(); salvarRestForm(); }
+  if(e.target.id === 'posto-new-form'){ e.preventDefault(); criarPosto(e.target); }
+});
+
+// ---------- Acessos da equipe: criar, trocar senha, remover ----------
+function postoDoSetor(setor){
+  return (state.postos || []).filter(function(u){ return u.setor ? u.setor === setor : POSTO_SECTOR[postoKey(u.email)] === setor; })[0] || null;
+}
+function senhaSugerida(){
+  var a = 'abcdefghjkmnpqrstuvwxyz', n = '23456789', s = '';
+  for(var i = 0; i < 6; i++) s += a.charAt(Math.floor(Math.random() * a.length));
+  for(var j = 0; j < 3; j++) s += n.charAt(Math.floor(Math.random() * n.length));
+  return s;
+}
+function modalPostoNew(m){
+  if(m.feito){
+    var txt = 'Seu acesso ao estoque de ' + restNome() + ':\nEntre em ' + location.origin + location.pathname + '\nUsuário: ' + m.login + '\nSenha: ' + m.senha;
+    return '<div class="modal-sheet" data-stop="1">' +
+      '<div class="sheet-head"><h2>Acesso criado</h2><button class="icon-btn" data-action="close-modal" aria-label="Fechar">'+ICONS.close+'</button></div>' +
+      '<p class="section-intro">Passe estes dados para a equipe de <b>'+esc(m.setor)+'</b>. Quem entrar com eles só vê esse setor.</p>' +
+      '<div class="card acc-dados"><div><span>Site</span><b>'+esc(location.host)+'</b></div><div><span>Usuário</span><b>'+esc(m.login)+'</b></div><div><span>Senha</span><b>'+esc(m.senha)+'</b></div></div>' +
+      '<div class="modal-actions">' +
+        '<button type="button" class="btn btn-ghost" data-action="acc-copy" data-txt="'+esc(txt)+'">'+ICONS.copy+' Copiar</button>' +
+        '<a class="btn btn-primary" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(txt)+'">'+ICONS.whats+' Mandar no WhatsApp</a>' +
+      '</div></div>';
+  }
+  var slug = (state.conta && state.conta.slug) || '';
+  return '<div class="modal-sheet" data-stop="1">' +
+    '<div class="sheet-head"><h2>Criar acesso · '+esc(m.setor)+'</h2><button class="icon-btn" data-action="close-modal" aria-label="Fechar">'+ICONS.close+'</button></div>' +
+    '<p class="section-intro">Um login para a equipe de '+esc(m.setor)+' usar no celular ou tablet do setor. Eles entram só na contagem, inclusão e etiquetas desse setor.</p>' +
+    '<form id="posto-new-form" data-setor="'+esc(m.setor)+'" autocomplete="off">' +
+      '<div class="field"><label for="pn-posto">Usuário</label><div class="pn-user"><input id="pn-posto" type="text" name="posto" maxlength="20" required value="'+esc(m.posto)+'" autocapitalize="none" autocorrect="off" spellcheck="false"><span>.'+esc(slug)+'</span></div></div>' +
+      '<div class="field"><label for="pn-senha">Senha (mínimo 8 caracteres)</label><input id="pn-senha" class="acc-pass" type="text" name="senha" minlength="8" required value="'+esc(m.senhaSug)+'" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></div>' +
+      (m.erro ? '<div class="login-error">'+esc(m.erro)+'</div>' : '') +
+      '<div class="modal-actions">' +
+        '<button type="button" class="btn btn-ghost" data-action="close-modal">Cancelar</button>' +
+        '<button type="submit" class="btn btn-primary">Criar acesso</button>' +
+      '</div>' +
+    '</form></div>';
+}
+async function criarPosto(form){
+  var m = state.modal; if(!m || m.type !== 'posto-new') return;
+  var fd = new FormData(form);
+  m.posto = String(fd.get('posto')||'').trim().toLowerCase(); m.senhaSug = String(fd.get('senha')||'');
+  if(!/^[a-z0-9-]{2,20}$/.test(m.posto)){ m.erro = 'Usuário: só letras sem acento, números e hífen.'; renderModal(); return; }
+  if(m.senhaSug.length < 8){ m.erro = 'A senha precisa ter pelo menos 8 caracteres.'; renderModal(); return; }
+  var btn = form.querySelector('button[type=submit]'); if(btn){ btn.disabled = true; btn.textContent = 'Criando...'; }
+  try{
+    var r = await sb.rpc('criar_posto', {p_posto: m.posto, p_setor: m.setor, p_senha: m.senhaSug});
+    if(r.error) throw r.error;
+    m.feito = true; m.login = r.data; m.senha = m.senhaSug; m.erro = '';
+    state.postos = null; renderModal(); render();
+  }catch(e){
+    console.error(e);
+    m.erro = /function|schema cache/i.test(e.message||'') ? 'Essa parte ainda está sendo ligada. Tente de novo em alguns minutos.' : (e.message || 'Não foi possível criar.');
+    renderModal();
+  }
+}
+function modalPostoDel(m){
+  return '<div class="modal-sheet" data-stop="1">' +
+    '<div class="sheet-head"><h2>Remover acesso</h2><button class="icon-btn" data-action="close-modal" aria-label="Fechar">'+ICONS.close+'</button></div>' +
+    '<p class="section-intro">O login <b>'+esc(m.posto)+'</b> deixa de funcionar na hora. As contagens já feitas continuam no histórico.</p>' +
+    '<div class="modal-actions"><button type="button" class="btn btn-ghost" data-action="close-modal">Cancelar</button>' +
+    '<button type="button" class="btn btn-danger" data-action="acc-del-ok">Remover</button></div></div>';
+}
+document.addEventListener('click', function(e){
+  var el = e.target.closest('[data-action^="acc-"]'); if(!el) return;
+  var a = el.getAttribute('data-action');
+  if(a === 'acc-new'){ if(!isAdmin()) return; var setor = el.getAttribute('data-setor'); state.modal = {type:'posto-new', setor: setor, posto: slugCurto(setor).slice(0,20) || 'equipe', senhaSug: senhaSugerida()}; renderModal(); return; }
+  if(a === 'acc-del'){ if(!isAdmin()) return; state.modal = {type:'posto-del', posto: el.getAttribute('data-posto')}; renderModal(); return; }
+  if(a === 'acc-del-ok'){
+    var m = state.modal; if(!m) return; el.disabled = true;
+    sb.rpc('excluir_posto', {p_posto: m.posto}).then(function(r){
+      if(r.error) throw r.error;
+      state.modal = null; renderModal(); state.postos = null; render(); setToast('Acesso removido.');
+    }).catch(function(err){ console.error(err); el.disabled = false; setToast('Não foi possível remover: ' + (err.message || 'erro')); });
+    return;
+  }
+  if(a === 'acc-copy'){
+    var t = el.getAttribute('data-txt');
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function(){ setToast('Copiado!'); }).catch(function(){ setToast('Não foi possível copiar.'); });
+    return;
+  }
+});
+
+// ================= EXTRAS (pacotes avulsos vendidos dentro do sistema) =================
+// Para ligar a venda: cole o link do checkout da Hotmart de cada extra em "checkout" e o preço em "preco".
+var RHIZA_WHATS = '5517981714454';
+var EXTRAS = {
+  inclusao: {tab:'moves', nome:'Inclusão', preco:'', checkout:'',
+    frase:'Saiba quanto tem de cada item sem precisar contar tudo de novo.',
+    pontos:['A equipe lança o que entrou (compra, produção) e o que saiu (uso, perda).','O sistema soma no último número contado e mostra o estoque de agora.','Quando o item é contado de novo, os lançamentos zeram sozinhos.']},
+  etiqueta: {tab:'labels', nome:'Etiquetas de validade', preco:'', checkout:'',
+    frase:'Etiqueta com a validade já calculada, impressa do celular em segundos.',
+    pontos:['Cadastre a validade de cada produto por armazenamento (congelado, refrigerado, ambiente).','A equipe escolhe o produto e a etiqueta sai com fabricação, validade e responsável.','Lista do que vence hoje e amanhã, para nada passar do prazo.']}
+};
+var EXTRA_DA_ABA = {moves:'inclusao', labels:'etiqueta'};
+function abaVitrine(t){ var m = EXTRA_DA_ABA[t]; return !!(m && isAdmin() && !temModulo(m)); }
+function extraLink(m){
+  var x = EXTRAS[m];
+  if(x.checkout){ return x.checkout + (x.checkout.indexOf('?') === -1 ? '?' : '&') + 'email=' + encodeURIComponent(state.userEmail || ''); }
+  return 'https://wa.me/' + RHIZA_WHATS + '?text=' + encodeURIComponent('Olá! Quero o extra ' + x.nome + ' no sistema do ' + restNome() + ' (' + (state.userEmail || '') + ').');
+}
+function mockInclusao(){
+  function row(nome, cont, mov, agora, cls){
+    return '<div class="vt-row"><div><b>'+nome+'</b><small>Contado: '+cont+'</small></div><div class="vt-mov '+cls+'">'+mov+'</div><div class="vt-agora">agora<br><b>'+agora+'</b></div></div>';
+  }
+  return '<div class="vt-mock"><div class="vt-mock-tag">Exemplo</div>' +
+    '<div class="vt-chips"><span class="chip active">Cozinha</span><span class="chip">Bar</span></div>' +
+    row('Queijo muçarela', '4 kg', '+ 2 kg entrou', '6 kg', 'in') +
+    row('Peito de frango', '10 kg', '− 3,5 kg saiu', '6,5 kg', 'out') +
+    row('Farinha de trigo', '2 sacos', '+ 1 saco entrou', '3 sacos', 'in') +
+    row('Creme de leite', '12 un', '− 4 un saiu', '8 un', 'out') +
+  '</div>';
+}
+function mockEtiqueta(){
+  var hoje = new Date(), d = function(n){ var x = new Date(hoje); x.setDate(x.getDate() + n); return x.toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'}); };
+  return '<div class="vt-mock"><div class="vt-mock-tag">Exemplo</div>' +
+    '<div class="vt-label"><b>FRANGO DESFIADO</b><span>REFRIGERADO</span><div>Fab.: '+d(0)+' &nbsp; Val.: '+d(3)+'</div><div>Peso: 500 g &nbsp; Resp.: Maria</div><small>'+esc(restNome())+'</small></div>' +
+    '<div class="lbl-row danger"><div class="lbl-main"><div class="lbl-name">Molho de tomate <span class="tag">REFRIG.</span></div><div class="lbl-meta">Fab. '+d(-3)+' · Val. '+d(0)+'</div></div><span class="lbl-pill danger">vence hoje</span></div>' +
+    '<div class="lbl-row warn"><div class="lbl-main"><div class="lbl-name">Massa fresca <span class="tag">REFRIG.</span></div><div class="lbl-meta">Fab. '+d(-1)+' · Val. '+d(1)+'</div></div><span class="lbl-pill warn">vence amanhã</span></div>' +
+    '<div class="lbl-row ok"><div class="lbl-main"><div class="lbl-name">Caldo de legumes <span class="tag">CONG.</span></div><div class="lbl-meta">Fab. '+d(0)+' · Val. '+d(30)+'</div></div><span class="lbl-pill ok">30 dias</span></div>' +
+  '</div>';
+}
+function renderVitrine(m){
+  var x = EXTRAS[m];
+  return '<div class="vt">' +
+    '<div class="vt-head"><span class="vt-badge">Extra</span><h3>'+esc(x.nome)+'</h3><p>'+esc(x.frase)+'</p></div>' +
+    '<h4 class="vt-sub">Veja como funciona</h4>' + (m === 'inclusao' ? mockInclusao() : mockEtiqueta()) +
+    '<ul class="vt-pontos">' + x.pontos.map(function(p){ return '<li>'+ICONS.check+'<span>'+esc(p)+'</span></li>'; }).join('') + '</ul>' +
+    '<div class="vt-cta">' + (x.preco ? '<div class="vt-preco"><b>'+esc(x.preco)+'</b> por mês, somado ao seu plano</div>' : '') +
+      '<a class="btn btn-primary btn-block" target="_blank" rel="noopener" href="'+esc(extraLink(m))+'">'+(x.checkout ? 'Quero esse extra' : 'Quero esse extra (falar com a Rhíza)')+'</a>' +
+      '<p class="rf-help" style="text-align:center;margin-top:8px">'+(x.checkout ? 'Depois do pagamento, esta aba libera sozinha em alguns minutos.' : 'A gente libera para você pelo WhatsApp.')+'</p>' +
+    '</div></div>';
 }
 
 // ================= RENDER =================
@@ -1029,6 +1381,11 @@ function render(){
     document.getElementById('app').innerHTML = '<div class="loading-screen">' + esc(state.contaMsg || 'Carregando...') +
       (state.contaMsg ? '<div style="margin-top:16px"><button class="btn btn-ghost btn-sm" data-action="logout">Sair</button></div>' : '') + '</div>';
     return;
+  }
+  if(precisaBoasVindas()){
+    var fa = document.activeElement;
+    if(fa && fa.closest && fa.closest('#rest-form') && document.getElementById('rest-form')) return;
+    document.getElementById('app').innerHTML = renderBoasVindas(); renderModal(); return;
   }
   var ae = document.activeElement, keep = (ae && ae.id && ae.id.indexOf('lbl-') === 0) ? {id:ae.id, s:ae.selectionStart, e:ae.selectionEnd} : null;
   document.getElementById('app').innerHTML = renderHeader() + renderMain() + renderFinalizeBar() + renderTabbar();
@@ -1077,6 +1434,7 @@ function renderMain(){
   else if(state.tab==='orders') body = renderOrders();
   else if(state.tab==='catalog') body = renderCatalog();
   else if(state.tab==='history') body = renderHistory();
+  else if(abaVitrine(state.tab)) body = renderVitrine(EXTRA_DA_ABA[state.tab]);
   else if(state.tab==='labels') body = renderLabels();
   else if(state.tab==='moves') body = renderMoves();
   else if(state.tab==='home' && isAdmin()) body = renderHome();
@@ -1086,8 +1444,9 @@ function renderMain(){
 function renderTabbar(){
   if(state.scopedSector) return '';
   function btn(id,label){
-    if(!tabLiberada(id)) return '';
-    return '<button class="tab-btn '+(state.tab===id?'active':'')+'" data-action="tab" data-tab="'+id+'">'+ICONS[id]+'<span>'+label+'</span></button>';
+    var vit = abaVitrine(id);
+    if(!tabLiberada(id) && !vit) return '';
+    return '<button class="tab-btn '+(state.tab===id?'active':'')+'" data-action="tab" data-tab="'+id+'">'+ICONS[id]+(vit ? '<i class="tab-lock" aria-label="extra">'+ICONS.plus+'</i>' : '')+'<span>'+label+'</span></button>';
   }
   return '<nav class="tabbar">' + (isEquipe() ? btn('count','Contar') + btn('moves','Inclusão') + btn('labels','Etiquetas') + btn('history','Histórico') : btn('home','Painel') + btn('count','Contar') + btn('moves','Inclusão') + btn('orders','Pedidos') + btn('catalog','Catálogo') + btn('labels','Etiquetas') + btn('history','Histórico')) + '</nav>';
 }
@@ -1457,8 +1816,10 @@ function renderCatalog(){
     '<button class="'+(state.catalogSeg==='itens'?'active':'')+'" data-action="catalog-seg" data-seg="itens">Itens ('+itemsArray().length+')</button>' +
     '<button class="'+(state.catalogSeg==='fornecedores'?'active':'')+'" data-action="catalog-seg" data-seg="fornecedores">Fornecedores ('+suppliersArray().length+')</button>' +
     (isAdmin() ? '<button class="'+(state.catalogSeg==='acessos'?'active':'')+'" data-action="catalog-seg" data-seg="acessos">Acessos</button>' : '') +
+    (isAdmin() ? '<button class="'+(state.catalogSeg==='restaurante'?'active':'')+'" data-action="catalog-seg" data-seg="restaurante">Restaurante</button>' : '') +
   '</div>';
   if(state.catalogSeg==='acessos' && isAdmin()) return seg + renderAcessos();
+  if(state.catalogSeg==='restaurante' && isAdmin()) return seg + renderRestAjustes();
   var search = '<div class="search-wrap">'+ICONS.search+'<input type="search" id="cat-search" autocomplete="off" placeholder="'+(state.catalogSeg==='itens' ? 'Buscar item, categoria, fornecedor ou código...' : 'Buscar fornecedor...')+'" value="'+esc(state.catSearch)+'"></div>';
   if(state.catalogSeg==='itens') return seg + search + renderCatalogItems();
   return seg + search + renderCatalogSuppliers();
@@ -1478,22 +1839,31 @@ async function loadPostos(){
 function postoKey(email){ return String(email||'').split('@')[0].split('.')[0].toLowerCase(); }
 function renderAcessos(){
   if(state.postos === undefined || state.postos === null){ if(!state.postosLoading) loadPostos(); return '<div class="empty-state">Carregando acessos...</div>'; }
-  var notReady = state.postosErr && /list_postos|schema cache|function/i.test(state.postosErr);
-  var byKey = {};
-  state.postos.forEach(function(u){ byKey[postoKey(u.email)] = u; });
-  var keys = Object.keys(POSTO_SECTOR);
-  Object.keys(byKey).forEach(function(k){ if(keys.indexOf(k) === -1) keys.push(k); });
-  var rows = keys.map(function(k){
-    var u = byKey[k];
-    var sub = (POSTO_SECTOR[k] ? 'Setor ' + SECTOR_LABEL[POSTO_SECTOR[k]] : 'Sem setor travado') +
-      (u ? (u.ultimo_acesso ? ' · último acesso ' + formatDateTimeBR(u.ultimo_acesso) : ' · nunca entrou') : (state.postosErr ? '' : ' · login não criado'));
-    return '<div class="acc-row"><div><div class="acc-name">'+esc(k)+'</div><div class="extra-meta">'+sub+'</div></div>' +
-      ((u || state.postosErr) ? '<button class="btn btn-ghost btn-sm" data-action="posto-pass" data-posto="'+esc(k)+'">Trocar senha</button>' : '') + '</div>';
-  }).join('');
-  return '<p class="section-intro">Logins dos postos. Na tela de entrada, a pessoa digita o posto e o código do restaurante (ex.: <b>bar.'+esc((state.conta&&state.conta.slug)||'')+'</b>) e a senha.</p>' +
-    (notReady ? '<div class="banner banner-warning"><div>Troca de senha indisponível no momento. Fale com a Rhíza.</div></div>' :
-      (state.postosErr ? '<div class="banner banner-warning"><div>Não foi possível carregar os acessos agora.</div></div>' : '')) +
-    '<div class="card">' + rows + '</div>';
+  var slug = (state.conta && state.conta.slug) || '';
+  var usados = {};
+  var rows = SEED.sectors.map(function(s){
+    var u = postoDoSetor(s); if(u) usados[u.email] = 1;
+    var k = u ? (u.posto || postoKey(u.email)) : '';
+    var sub = u ? '<span class="acc-login">'+esc(k + '.' + slug)+'</span> · ' + (u.ultimo_acesso ? 'último acesso ' + formatDateTimeBR(u.ultimo_acesso) : 'nunca entrou') : 'Ainda sem login';
+    var btns = u
+      ? '<div class="acc-btns"><button class="btn btn-ghost btn-sm" data-action="posto-pass" data-posto="'+esc(k)+'">Trocar senha</button><button class="btn btn-ghost btn-sm" data-action="acc-del" data-posto="'+esc(k)+'">Remover</button></div>'
+      : '<button class="btn btn-primary btn-sm" data-action="acc-new" data-setor="'+esc(s)+'">Criar acesso</button>';
+    return '<div class="acc-row"><div><div class="acc-name">'+esc(SECTOR_LABEL[s]||s)+'</div><div class="extra-meta">'+sub+'</div></div>'+btns+'</div>';
+  });
+  (state.postos||[]).forEach(function(u){
+    if(usados[u.email]) return;
+    var k = u.posto || postoKey(u.email);
+    rows.push('<div class="acc-row"><div><div class="acc-name">'+esc(k)+'</div><div class="extra-meta">Sem setor · <span class="acc-login">'+esc(k + '.' + slug)+'</span></div></div>' +
+      '<div class="acc-btns"><button class="btn btn-ghost btn-sm" data-action="posto-pass" data-posto="'+esc(k)+'">Trocar senha</button><button class="btn btn-ghost btn-sm" data-action="acc-del" data-posto="'+esc(k)+'">Remover</button></div></div>');
+  });
+  return '<div class="acc-passo"><b>Como a equipe entra</b><ol>' +
+      '<li>Toque em <b>Criar acesso</b> no setor e defina a senha.</li>' +
+      '<li>Mande o usuário e a senha para a equipe (tem botão de WhatsApp).</li>' +
+      '<li>A pessoa abre <b>'+esc(location.host)+'</b> no celular, digita o usuário (ex.: <b>bar.'+esc(slug)+'</b>) e a senha. Ela só vê o setor dela.</li>' +
+    '</ol></div>' +
+    (state.postosErr ? '<div class="banner banner-warning"><div>Não foi possível carregar os acessos agora. Atualize a página.</div></div>' : '') +
+    '<div class="card">' + rows.join('') + '</div>' +
+    '<p class="rf-help" style="margin-top:10px">Quer outro setor? Vá em <b>Restaurante</b>, aqui ao lado.</p>';
 }
 function modalPostoPass(m){
   return '' +
@@ -2089,6 +2459,8 @@ function renderModal(){
   else if(state.modal.type === 'extra-req') html = modalExtraReq(state.modal);
   else if(state.modal.type === 'extra-del') html = modalExtraDel(state.modal);
   else if(state.modal.type === 'posto-pass') html = modalPostoPass(state.modal);
+  else if(state.modal.type === 'posto-new') html = modalPostoNew(state.modal);
+  else if(state.modal.type === 'posto-del') html = modalPostoDel(state.modal);
   else if(state.modal.type === 'secitems') html = modalSecItems(state.modal);
   var bd = root.firstElementChild;
   if(bd && bd.classList.contains('modal-backdrop') && root.getAttribute('data-type') === state.modal.type){ bd.innerHTML = html; }
@@ -3281,7 +3653,7 @@ document.addEventListener('click', function(e){
   var el = e.target.closest('[data-action]');
   if(el){
     var action = el.getAttribute('data-action');
-    if(action==='tab'){ if(state.scopedSector) return; var nt = el.getAttribute('data-tab'); if(isEquipe() && !EQUIPE_TABS[nt]) return; if(nt==='home' && !isAdmin()) return; if(!tabLiberada(nt)) return; state.tab = nt; render(); return; }
+    if(action==='tab'){ if(state.scopedSector) return; var nt = el.getAttribute('data-tab'); if(isEquipe() && !EQUIPE_TABS[nt]) return; if(nt==='home' && !isAdmin()) return; if(!tabLiberada(nt) && !abaVitrine(nt)) return; state.tab = nt; render(); return; }
     if(action==='home-count'){ if(!isAdmin()) return; state.sector = el.getAttribute('data-sector'); state.search=''; state.tab='count'; render(); window.scrollTo(0,0); return; }
     if(action==='home-orders'){ if(!tabLiberada('orders')) return; state.tab='orders'; render(); window.scrollTo(0,0); return; }
     if(action==='set-sector'){ if(state.scopedSector || lockedSector()) return; state.sector = el.getAttribute('data-sector'); state.search=''; render(); return; }
@@ -3359,7 +3731,7 @@ document.addEventListener('click', function(e){
       if(el.classList.contains('modal-backdrop') && e.target !== el) return;
       closeModal(); return;
     }
-    if(action==='catalog-seg'){ state.catalogSeg = el.getAttribute('data-seg'); if(state.catalogSeg === 'acessos') state.postos = null; render(); return; }
+    if(action==='catalog-seg'){ state.catalogSeg = el.getAttribute('data-seg'); if(state.catalogSeg === 'acessos') state.postos = null; if(state.catalogSeg === 'restaurante'){ state.restForm = null; aplicarCor(state.conta && state.conta.cor); } render(); return; }
     if(action==='posto-pass'){ if(!isAdmin()) return; state.modal = {type:'posto-pass', posto: el.getAttribute('data-posto')}; renderModal(); var pi = document.getElementById('posto-pass-input'); if(pi) pi.focus(); return; }
     if(action==='import-pick'){ if(!isAdmin()) return; var inpF = document.getElementById('import-file'); if(inpF) inpF.click(); return; }
     if(action==='import-run'){ runImport(); return; }
@@ -3860,12 +4232,16 @@ function renderLblPrinting(){
     '<button class="btn btn-ghost btn-block" style="margin-top:8px;" data-action="lbl-test">Imprimir etiqueta de teste</button>' +
   '</div>' +
   '<div class="card" style="margin-top:12px;padding:14px;">' +
-    '<div class="lbl-name" style="margin-bottom:6px;">Como configurar o computador da impressora</div>' +
+    '<div class="lbl-name" style="margin-bottom:6px;">Como ligar sua impressora de etiquetas</div>' +
+    '<p class="lbl-hint" style="margin-top:0">Funciona com qualquer impressora de etiqueta que imprime pelo computador (Elgin, Argox, Zebra, Bematech, ClickTag e outras).</p>' +
     '<ol class="lbl-steps">' +
-      '<li>No Windows, em Impressoras e scanners &gt; ClickTag &gt; Preferências de impressão &gt; Papel de etiquetas &gt; <b>Novo...</b>, crie o tamanho "Rhiza" com a medida acima. Não altere o tamanho que já existe.</li>' +
-      '<li>Crie um atalho do Chrome com <b>--kiosk-printing</b> e uma pasta de perfil só para as etiquetas (o suporte ou eu passamos o comando).</li>' +
-      '<li>Abra o app por esse atalho, vá em Etiquetas &gt; Impressão e toque no botão acima. Imprima um teste escolhendo a ClickTag e o tamanho "Rhiza"; depois disso ele imprime sozinho.</li>' +
+      '<li><b>Instale a impressora.</b> Ligue no computador e instale o programa (driver) do fabricante, que vem no CD ou no site da marca.</li>' +
+      '<li><b>Crie o tamanho da etiqueta.</b> No Windows: Configurações &gt; Impressoras &gt; sua impressora &gt; Preferências de impressão. Crie um papel novo com a mesma largura e altura que você salvou acima (em mm). No Mac: na janela de impressão, Tamanho do papel &gt; Gerenciar tamanhos.</li>' +
+      '<li><b>Faça um teste.</b> Toque em <b>Imprimir etiqueta de teste</b>. Na janela que abrir, escolha a impressora de etiquetas, o tamanho que você criou, margens <b>Nenhuma</b> e escala <b>100%</b>.</li>' +
+      '<li><b>Ative a estação.</b> Saiu certinho? Toque em <b>Este computador é a estação de impressão</b> e deixe esta tela aberta nesse computador. As etiquetas pedidas no celular ou tablet saem aqui.</li>' +
+      '<li><b>Opcional, para imprimir sem confirmar:</b> no Chrome dá para pular a janela de impressão. Peça para a Rhíza que a gente te passa o atalho pronto.</li>' +
     '</ol>' +
+    '<p class="lbl-hint" style="margin-bottom:0">Sem impressora de etiquetas? Você ainda pode gerar a etiqueta e copiar o texto, ou imprimir numa impressora comum em folha de etiquetas adesivas.</p>' +
   '</div>';
 }
 
