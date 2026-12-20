@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Painel Rhíza</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1E2B22">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8C%BF%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F6EF;--surface:#FFFFFF;--ink:#1E2B22;--dim:#56665A;--line:#D6DCC9;--soft:#DDE3D3;
+  --seiva:#E9A93A;--raiz:#7A5236;--seiva-soft:#F6E3B8;--ok:#2F6B4F;--ok-soft:#DDEBDD;--bad:#B3261E;--bad-soft:#F6D9D6;
+  --bar:#7A5236;--shadow:0 1px 2px rgba(30,43,34,.05),0 10px 28px -16px rgba(30,43,34,.22);
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#1C1712;--surface:#2F241C;--ink:#F4F6EF;--dim:#BFB5A8;--line:#45372C;--soft:#38402F;
+  --seiva-soft:#45331A;--ok:#9FCBAE;--ok-soft:#28372A;--bad:#E38B84;--bad-soft:#42231F;--bar:#E9A93A;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px -14px rgba(0,0,0,.55);}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Bricolage Grotesque',system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+a{color:inherit}
+.top{background:#1E2B22;color:#F4F6EF;position:sticky;top:0;z-index:5}
+.top .in{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top b{font-size:20px;font-weight:600;margin-right:auto}
+.top b span{color:var(--seiva)}
+.top select,.top button{background:#2B3A2F;border:1px solid #42564A;color:#F4F6EF;border-radius:10px;min-height:40px;padding:0 12px;cursor:pointer}
+main{max-width:1180px;margin:0 auto;padding:22px 20px 60px;display:grid;gap:22px}
+h2{font-size:20px;font-weight:600;margin:0 0 4px}
+.sub{color:var(--dim);font-size:14px;margin:0 0 14px}
+.card{background:var(--surface);border-radius:18px;box-shadow:var(--shadow);padding:20px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.kpi{background:var(--surface);border-radius:18px;box-shadow:var(--shadow);padding:16px 18px;display:grid;gap:2px}
+.kpi small{color:var(--dim);font-size:14px}
+.kpi b{font-size:30px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.15}
+.kpi span{color:var(--dim);font-size:13px}
+.kpi.hi{background:#1E2B22;color:#F4F6EF}.kpi.hi small,.kpi.hi span{color:#C9D3C0}.kpi.hi b{color:var(--seiva)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:22px}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:500;color:var(--dim);font-size:13px;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.t-ok{background:var(--ok-soft);color:var(--ok)}.t-wait{background:var(--seiva-soft);color:var(--raiz)}.t-bad{background:var(--bad-soft);color:var(--bad)}.t-dim{background:var(--soft);color:var(--dim)}
+@media (prefers-color-scheme: dark){.t-wait{color:var(--seiva)}}
+.mut{color:var(--dim);font-size:13px}
+.empty{color:var(--dim);padding:14px 0}
+.funil{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:15px}
+.funil b{font-size:20px;font-variant-numeric:tabular-nums}
+.funil i{font-style:normal;color:var(--dim)}
+.list{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.list li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0}
+.list li:last-child{border-bottom:0}
+.list b{font-variant-numeric:tabular-nums}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);cursor:pointer;text-decoration:none;font-size:14px;font-weight:500}
+.btn.main{background:var(--seiva);border-color:var(--seiva);color:#2B1F18;font-weight:600;min-height:48px;font-size:16px}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+/* gráfico de visitas */
+.chart{position:relative;height:170px;display:flex;align-items:flex-end;gap:2px;padding-top:10px;border-bottom:1px solid var(--line)}
+.chart .col{flex:1;height:100%;display:flex;align-items:flex-end;cursor:default}
+.chart .col i{display:block;width:100%;background:var(--bar);border-radius:4px 4px 0 0;min-height:2px}
+.chart .col:hover i,.chart .col:focus i{opacity:.75}
+.chart .col:focus{outline:2px solid var(--seiva);outline-offset:1px}
+.axis{display:flex;justify-content:space-between;color:var(--dim);font-size:12px;margin-top:6px;font-family:var(--mono)}
+.tip{position:absolute;pointer-events:none;background:#1E2B22;color:#F4F6EF;font-size:13px;padding:6px 9px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-110%);display:none;z-index:2}
+/* login */
+.login{max-width:400px;margin:10vh auto;padding:0 20px}
+.login form{display:grid;gap:12px}
+.login label{display:grid;gap:5px;font-weight:600;font-size:15px}
+.login input{min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--surface);padding:0 14px;font-weight:400}
+.msg{min-height:1.4em;font-size:14px;color:var(--dim)}
+.linkbtn{background:none;border:0;padding:0;text-decoration:underline;cursor:pointer;color:var(--dim);font-size:14px;justify-self:start}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(() => {
+const SUPA = 'https://qmshgtqzxdyahsgruhyn.supabase.co';
+const KEY = 'sb_publishable_DNVf3ckb25C538b6tH49lw_tQ4zw4Zp';
+const SK = 'rz_painel_sessao';
+const app = document.getElementById('app');
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const dt = (d) => d ? new Date(d).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit', timeZone: 'America/Sao_Paulo' }) : '';
+const dth = (d) => d ? new Date(d).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' }) : '';
+const num = (n) => (Number(n) || 0).toLocaleString('pt-BR');
+
+// ---------- sessão (login por e-mail e senha no Supabase) ----------
+let sessao = null;
+try { sessao = JSON.parse(localStorage.getItem(SK) || 'null'); } catch (e) {}
+const salva = (s) => { sessao = s; if (s) localStorage.setItem(SK, JSON.stringify(s)); else localStorage.removeItem(SK); };
+
+async function auth(path, body, token) {
+  const r = await fetch(SUPA + '/auth/v1/' + path, {
+    method: token && path === 'user' ? 'PUT' : 'POST',
+    headers: Object.assign({ apikey: KEY, 'Content-Type': 'application/json' }, token ? { Authorization: 'Bearer ' + token } : {}),
+    body: JSON.stringify(body)
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error_description || j.msg || j.message || ('erro ' + r.status));
+  return j;
+}
+function guardaToken(j) {
+  salva({ access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at || (Math.floor(Date.now() / 1000) + (j.expires_in || 3600)) });
+}
+async function token() {
+  if (!sessao) return null;
+  if (sessao.expires_at - 60 < Date.now() / 1000) {
+    try { guardaToken(await auth('token?grant_type=refresh_token', { refresh_token: sessao.refresh_token })); }
+    catch (e) { salva(null); return null; }
+  }
+  return sessao.access_token;
+}
+async function api(path, opts) {
+  const t = await token();
+  if (!t) throw new Error('sessão');
+  opts = opts || {};
+  const r = await fetch(SUPA + '/rest/v1/' + path, {
+    method: opts.method || 'GET',
+    headers: Object.assign({ apikey: KEY, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, opts.headers || {}),
+    body: opts.body ? JSON.stringify(opts.body) : undefined
+  });
+  if (r.status === 401) { salva(null); throw new Error('sessão'); }
+  const txt = await r.text();
+  const j = txt ? JSON.parse(txt) : null;
+  if (!r.ok) throw new Error((j && (j.message || j.hint)) || ('erro ' + r.status));
+  return j;
+}
+
+// Link de e-mail (convite ou "esqueci a senha") volta com o acesso no endereço
+const hash = new URLSearchParams(location.hash.slice(1));
+let criarSenha = false;
+if (hash.get('access_token')) {
+  guardaToken({ access_token: hash.get('access_token'), refresh_token: hash.get('refresh_token'), expires_in: Number(hash.get('expires_in')) || 3600 });
+  criarSenha = ['recovery', 'invite', 'signup'].includes(hash.get('type'));
+  history.replaceState(null, '', location.pathname);
+}
+
+function telaLogin(msg) {
+  app.innerHTML = '<div class="login"><h2>Painel <span style="color:var(--raiz)">Rhíza</span></h2><p class="sub">Só a dona da Rhíza entra aqui.</p>' +
+    '<form id="f"><label>E-mail <input name="email" type="email" autocomplete="username" required></label>' +
+    '<label>Senha <input name="senha" type="password" autocomplete="current-password" required></label>' +
+    '<button class="btn main" type="submit">Entrar</button><p class="msg" role="status"></p>' +
+    '<button class="linkbtn" type="button" id="esqueci">Esqueci a senha / primeiro acesso</button></form></div>';
+  const f = document.getElementById('f'), m = f.querySelector('.msg');
+  if (msg) m.textContent = msg;
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault(); m.textContent = 'Entrando...';
+    try { guardaToken(await auth('token?grant_type=password', { email: f.email.value.trim(), password: f.senha.value })); carrega(); }
+    catch (err) { m.textContent = 'Não entrou: confira e-mail e senha.'; }
+  });
+  document.getElementById('esqueci').addEventListener('click', async () => {
+    const email = f.email.value.trim();
+    if (!email) { m.textContent = 'Escreva seu e-mail acima e toque de novo.'; f.email.focus(); return; }
+    try {
+      await auth('recover?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { email });
+      m.textContent = 'Se esse e-mail tiver acesso, chega um link para criar a senha. Olhe também o spam.';
+    } catch (err) { m.textContent = 'Não consegui mandar o link agora. Tente de novo em 1 minuto.'; }
+  });
+}
+
+function telaSenha() {
+  app.innerHTML = '<div class="login"><h2>Crie sua senha</h2><p class="sub">Mínimo 8 caracteres.</p>' +
+    '<form id="f"><label>Nova senha <input name="senha" type="password" autocomplete="new-password" minlength="8" required></label>' +
+    '<button class="btn main" type="submit">Salvar e entrar</button><p class="msg" role="status"></p></form></div>';
+  const f = document.getElementById('f'), m = f.querySelector('.msg');
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (f.senha.value.length < 8) { m.textContent = 'Use pelo menos 8 caracteres.'; return; }
+    try { await auth('user', { password: f.senha.value }, await token()); criarSenha = false; carrega(); }
+    catch (err) { m.textContent = 'Não consegui salvar: ' + err.message; }
+  });
+}
+
+// ---------- período ----------
+const PERIODOS = { '7': 'Últimos 7 dias', '30': 'Últimos 30 dias', 'mes': 'Este mês', '90': 'Últimos 90 dias', 'tudo': 'Desde o começo' };
+let periodo = localStorage.getItem('rz_painel_periodo') || '30';
+function desde() {
+  const d = new Date();
+  if (periodo === 'tudo') return new Date('2026-01-01T00:00:00-03:00');
+  if (periodo === 'mes') { const s = new Date(d.toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' })); return new Date(s.getFullYear(), s.getMonth(), 1); }
+  d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - Number(periodo) + 1); return d;
+}
+
+// ---------- vendas: avisos da Hotmart viram uma lista de compras ----------
+const VENDEU = ['PURCHASE_APPROVED', 'PURCHASE_COMPLETE'];
+const DESFEZ = { PURCHASE_REFUNDED: 'Reembolsada', PURCHASE_CHARGEBACK: 'Chargeback', PURCHASE_CANCELED: 'Cancelada', PURCHASE_PROTEST: 'Em disputa' };
+const AGUARDA = { PURCHASE_BILLET_PRINTED: 'Aguardando pagamento', PURCHASE_WAITING_PAYMENT: 'Aguardando pagamento', PURCHASE_DELAYED: 'Pagamento atrasado', PURCHASE_EXPIRED: 'Expirou' };
+const get = (o, p) => p.split('.').reduce((a, k) => (a == null ? undefined : a[k]), o);
+function vendas(eventos) {
+  const porTx = new Map(), carrinho = [], cancelAssin = [];
+  for (const e of eventos.slice().sort((a, b) => new Date(a.recebido_em) - new Date(b.recebido_em))) {
+    const d = (e.payload && e.payload.data) || {};
+    if (/test postback|^product name/i.test(String(get(d, 'product.name') || ''))) continue; // avisos de teste da Hotmart
+    if (e.evento === 'PURCHASE_OUT_OF_SHOPPING_CART') {
+      carrinho.push({ quando: e.recebido_em, nome: get(d, 'buyer.name'), email: e.email || get(d, 'buyer.email'), telefone: get(d, 'buyer.phone') || get(d, 'buyer.checkout_phone'), produto: get(d, 'product.name') });
+      continue;
+    }
+    if (e.evento === 'SUBSCRIPTION_CANCELLATION') { cancelAssin.push({ quando: e.recebido_em, email: e.email, plano: get(d, 'subscription.plan.name') || get(d, 'plan.name') }); continue; }
+    const tx = get(d, 'purchase.transaction');
+    if (!tx) continue;
+    const v = porTx.get(tx) || { tx, eventos: [] };
+    v.eventos.push(e.evento);
+    v.ultimo = e.evento;
+    v.produto = get(d, 'product.name') || v.produto;
+    v.plano = get(d, 'subscription.plan.name') || v.plano;
+    v.comprador = get(d, 'buyer.name') || v.comprador;
+    v.email = e.email || get(d, 'buyer.email') || v.email;
+    v.telefone = get(d, 'buyer.checkout_phone') || get(d, 'buyer.phone') || v.telefone;
+    v.valor = Number(get(d, 'purchase.price.value') ?? v.valor ?? 0);
+    const prod = (get(d, 'commissions') || []).find((c) => c && c.source === 'PRODUCER');
+    if (prod && prod.value != null) v.liquido = Number(prod.value);
+    v.pagamento = get(d, 'purchase.payment.type') || v.pagamento;
+    v.recorrencia = get(d, 'purchase.recurrence_number') || v.recorrencia;
+    v.oferta = get(d, 'purchase.offer.code') || v.oferta;
+    const quando = get(d, 'purchase.approved_date') || get(d, 'purchase.order_date');
+    v.quando = quando ? new Date(Number(quando) || quando).toISOString() : (v.quando || e.recebido_em);
+    porTx.set(tx, v);
+  }
+  const lista = [...porTx.values()].map((v) => {
+    let st;
+    if (DESFEZ[v.ultimo]) st = { txt: DESFEZ[v.ultimo], cls: 't-bad', conta: false };
+    else if (v.eventos.some((x) => VENDEU.includes(x))) st = { txt: 'Paga', cls: 't-ok', conta: true };
+    else if (AGUARDA[v.ultimo]) st = { txt: AGUARDA[v.ultimo], cls: 't-wait', conta: false };
+    else st = { txt: v.ultimo.replace('PURCHASE_', '').toLowerCase(), cls: 't-dim', conta: false };
+    v.status = st;
+    v.oque = v.plano ? 'Rhíza Estoque · ' + v.plano + (v.recorrencia > 1 ? ' (mês ' + v.recorrencia + ')' : '') : (v.produto || 'Produto');
+    return v;
+  }).sort((a, b) => new Date(b.quando) - new Date(a.quando));
+  return { lista, carrinho: carrinho.reverse(), cancelAssin: cancelAssin.reverse() };
+}
+
+// ---------- clientes ----------
+function situacao(c) {
+  const agora = Date.now();
+  if (c.status === 'ativa') return { txt: 'Pagando', cls: 't-ok' };
+  if (c.status === 'teste' && c.teste_ate && new Date(c.teste_ate) > agora) return { txt: 'Testando até ' + dt(c.teste_ate), cls: 't-wait' };
+  if (c.status === 'teste') return { txt: 'Teste acabou', cls: 't-dim' };
+  return { txt: 'Bloqueado', cls: 't-bad' };
+}
+const plano = (m) => !m || !m.length ? 'Sem módulos' : m.includes('pedido') ? 'Estoque completo' : (m.includes('contagem') ? 'Essencial' : m.join(', '));
+
+// ---------- tela ----------
+let dados = null;
+async function carrega() {
+  if (criarSenha) return telaSenha();
+  if (!sessao) return telaLogin();
+  app.innerHTML = '<p class="empty" style="text-align:center;margin-top:20vh">Carregando o painel...</p>';
+  try {
+    const ini = desde().toISOString();
+    const [dona, eventos, clientes, leads, site] = await Promise.all([
+      api('rpc/is_dona', { method: 'POST', body: {} }),
+      api('hotmart_eventos?select=recebido_em,evento,email,resultado,payload&resultado=not.like.recusado*&order=recebido_em.desc&limit=1000'),
+      api('rpc/painel_clientes', { method: 'POST', body: {} }).catch(() => []),
+      api('leads?select=*&order=criado_em.desc&limit=500'),
+      api('rpc/painel_site', { method: 'POST', body: { desde: ini } })
+    ]);
+    if (!dona) { salva(null); return telaLogin('Esse login não é da dona da Rhíza.'); }
+    dados = { eventos, clientes: clientes || [], leads: leads || [], site: site || {}, ini: new Date(ini) };
+    desenha();
+  } catch (e) {
+    if (e.message === 'sessão') return telaLogin('Entre de novo, por favor.');
+    app.innerHTML = '<div class="login"><h2>Não consegui abrir o painel</h2><p class="sub">' + esc(e.message) + '</p><button class="btn" id="tenta">Tentar de novo</button></div>';
+    document.getElementById('tenta').onclick = carrega;
+  }
+}
+
+function lista(itens, vazio) {
+  if (!itens || !itens.length) return '<p class="empty">' + vazio + '</p>';
+  return '<ul class="list">' + itens.map((i) => '<li><span>' + esc(i.nome) + '</span><b>' + num(i.n) + '</b></li>').join('') + '</ul>';
+}
+
+function grafico(porDia) {
+  const ini = new Date(dados.ini), fim = new Date();
+  const mapa = new Map((porDia || []).map((d) => [d.dia, d]));
+  const dias = [];
+  const fmt = (d) => d.toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+  for (let d = new Date(ini); d <= fim && dias.length < 400; d.setDate(d.getDate() + 1)) dias.push(fmt(d));
+  if (!dias.length || !(porDia || []).length) return '<p class="empty">Ainda não tem visita contada neste período. O contador começa a contar a partir de quando o site novo for publicado.</p>';
+  const max = Math.max(1, ...dias.map((k) => (mapa.get(k) || {}).pessoas || 0));
+  const br = (k) => k.slice(8, 10) + '/' + k.slice(5, 7);
+  return '<div class="chart" id="chart" role="img" aria-label="Pessoas por dia no site">' + dias.map((k) => {
+    const v = mapa.get(k) || { pessoas: 0, visitas: 0 };
+    return '<div class="col" tabindex="0" data-tip="' + esc(br(k) + ': ' + v.pessoas + (v.pessoas === 1 ? ' pessoa' : ' pessoas') + ', ' + v.visitas + (v.visitas === 1 ? ' página vista' : ' páginas vistas')) + '"><i style="height:' + (v.pessoas / max * 100).toFixed(1) + '%"></i></div>';
+  }).join('') + '<div class="tip" id="tip"></div></div><div class="axis"><span>' + br(dias[0]) + '</span><span>maior dia: ' + max + '</span><span>' + br(dias[dias.length - 1]) + '</span></div>';
+}
+
+function desenha() {
+  const ini = dados.ini;
+  const V = vendas(dados.eventos);
+  const noPeriodo = (d) => new Date(d) >= ini;
+  const pagas = V.lista.filter((v) => v.status.conta && noPeriodo(v.quando));
+  const total = pagas.reduce((s, v) => s + (v.valor || 0), 0);
+  const liquido = pagas.reduce((s, v) => s + (v.liquido != null ? v.liquido : 0), 0);
+  const temLiquido = pagas.some((v) => v.liquido != null);
+  const porProduto = {};
+  pagas.forEach((v) => { const k = v.plano ? 'Rhíza Estoque · ' + v.plano : (v.produto || 'Produto'); porProduto[k] = porProduto[k] || { nome: k, n: 0, valor: 0 }; porProduto[k].n++; porProduto[k].valor += v.valor || 0; });
+  const cl = dados.clientes;
+  const pagando = cl.filter((c) => c.status === 'ativa').length;
+  const testando = cl.filter((c) => c.status === 'teste' && c.teste_ate && new Date(c.teste_ate) > Date.now()).length;
+  const leadsP = dados.leads.filter((l) => noPeriodo(l.criado_em));
+  const pendentes = dados.leads.filter((l) => l.quer_contato && !l.respondido);
+  const s = dados.site;
+  const vendasLista = V.lista.filter((v) => noPeriodo(v.quando));
+  const carrinho = V.carrinho.filter((c) => noPeriodo(c.quando));
+
+  app.innerHTML =
+  '<header class="top"><div class="in"><b>Painel <span>Rhíza</span></b>' +
+  '<select id="per" aria-label="Período">' + Object.entries(PERIODOS).map(([k, t]) => '<option value="' + k + '"' + (k === periodo ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>' +
+  '<button id="atualiza">Atualizar</button><button id="sair">Sair</button></div></header><main>' +
+
+  '<section class="kpis">' +
+    '<div class="kpi hi"><small>Vendas</small><b>' + brl(total) + '</b><span>' + pagas.length + (pagas.length === 1 ? ' venda paga' : ' vendas pagas') + (temLiquido ? ' · você recebe ' + brl(liquido) : '') + '</span></div>' +
+    '<div class="kpi"><small>Clientes no sistema</small><b>' + pagando + '</b><span>pagando · ' + testando + ' testando grátis</span></div>' +
+    '<div class="kpi"><small>Pessoas no site</small><b>' + num(s.pessoas) + '</b><span>' + num(s.visitas) + ' páginas vistas</span></div>' +
+    '<div class="kpi"><small>E-mails deixados</small><b>' + leadsP.length + '</b><span>' + pendentes.length + (pendentes.length === 1 ? ' pessoa espera' : ' pessoas esperam') + ' você chamar</span></div>' +
+    '<div class="kpi"><small>Cliques no WhatsApp</small><b>' + num(s.whatsapp) + '</b><span>botões do site</span></div>' +
+    '<div class="kpi"><small>Cliques em comprar</small><b>' + num(s.checkout) + '</b><span>foram para a Hotmart</span></div>' +
+  '</section>' +
+
+  '<section class="card"><h2>Caminho da venda</h2><p class="sub">De quem entrou no site até quem pagou, no período.</p><div class="funil">' +
+    '<span><b>' + num(s.pessoas) + '</b> <i>entraram no site</i></span><i>→</i><span><b>' + num(s.checkout) + '</b> <i>clicaram em comprar</i></span><i>→</i>' +
+    '<span><b>' + carrinho.length + '</b> <i>desistiram no carrinho</i></span><i>→</i><span><b>' + pagas.length + '</b> <i>compraram</i></span></div>' +
+    '<p class="mut" style="margin-top:10px">Vendas que vêm de link direto da Hotmart (sem passar pelo site) também entram em "compraram".</p></section>' +
+
+  '<section class="card"><h2>Vendas</h2><p class="sub">Tudo o que a Hotmart avisou no período. A lista completa, com taxas e saques, fica na <a href="https://app.hotmart.com/sales" target="_blank" rel="noopener">Hotmart</a>.</p>' +
+    (Object.keys(porProduto).length ? '<p class="mut" style="margin-bottom:10px">' + Object.values(porProduto).map((p) => esc(p.nome) + ': ' + p.n + ' (' + brl(p.valor) + ')').join(' · ') + '</p>' : '') +
+    (vendasLista.length ? '<div class="scroll"><table><thead><tr><th>Data</th><th>O que vendeu</th><th>Quem comprou</th><th>Situação</th><th class="n">Valor</th></tr></thead><tbody>' +
+      vendasLista.map((v) => '<tr><td>' + dt(v.quando) + '</td><td>' + esc(v.oque) + (v.pagamento ? '<div class="mut">' + esc(String(v.pagamento).toLowerCase().replace('_', ' ')) + '</div>' : '') + '</td><td>' + esc(v.comprador || '') + '<div class="mut">' + esc(v.email || '') + '</div></td><td><span class="tag ' + v.status.cls + '">' + esc(v.status.txt) + '</span></td><td class="n">' + brl(v.valor) + '</td></tr>').join('') +
+      '</tbody></table></div>' : '<p class="empty">Nenhuma venda avisada pela Hotmart neste período.</p>') +
+  '</section>' +
+
+  '<section class="card"><h2>Quem deixou contato</h2><p class="sub">E-mails da caixinha do site. Marque "respondido" depois de falar com a pessoa.</p>' +
+    (dados.leads.length ? '<div class="scroll"><table><thead><tr><th>Data</th><th>Nome</th><th>Contato</th><th>Quer conversa?</th><th></th></tr></thead><tbody>' +
+      dados.leads.map((l) => {
+        const tel = String(l.whatsapp || '').replace(/\D/g, '');
+        const wa = tel.length >= 10 ? 'https://wa.me/' + (tel.length <= 11 ? '55' + tel : tel) + '?text=' + encodeURIComponent('Oi' + (l.nome ? ', ' + l.nome.split(' ')[0] : '') + '! Aqui é da Rhíza, você deixou seu contato no nosso site.') : '';
+        return '<tr' + (l.respondido ? ' style="opacity:.6"' : '') + '><td>' + dth(l.criado_em) + '</td><td>' + esc(l.nome || '—') + (l.utm_source ? '<div class="mut">veio de: ' + esc(l.utm_source) + '</div>' : '') + '</td><td>' + esc(l.email) + (l.whatsapp ? '<div class="mut">' + esc(l.whatsapp) + '</div>' : '') + '</td><td>' +
+          (l.quer_contato ? (l.respondido ? '<span class="tag t-dim">Respondido</span>' : '<span class="tag t-wait">Quer conversar</span>') : '<span class="tag t-dim">Só novidades</span>') + '</td><td><div class="acts">' +
+          (wa ? '<a class="btn" href="' + esc(wa) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') +
+          '<a class="btn" href="mailto:' + esc(l.email) + '">E-mail</a>' +
+          '<button class="btn" data-resp="' + Number(l.id) + '" data-v="' + (l.respondido ? '0' : '1') + '">' + (l.respondido ? 'Desmarcar' : 'Respondido') + '</button></div></td></tr>';
+      }).join('') + '</tbody></table></div>' : '<p class="empty">Ninguém deixou e-mail ainda. A caixinha aparece no site em "Quer ficar por perto?".</p>') +
+    (carrinho.length ? '<h2 style="margin-top:22px">Desistiram no carrinho</h2><p class="sub">Começaram a compra na Hotmart e não terminaram. Vale um oi.</p><div class="scroll"><table><thead><tr><th>Data</th><th>Nome</th><th>Contato</th><th>Produto</th></tr></thead><tbody>' +
+      carrinho.map((c) => '<tr><td>' + dth(c.quando) + '</td><td>' + esc(c.nome || '—') + '</td><td>' + esc(c.email || '') + (c.telefone ? '<div class="mut">' + esc(c.telefone) + '</div>' : '') + '</td><td>' + esc(c.produto || '') + '</td></tr>').join('') + '</tbody></table></div>' : '') +
+  '</section>' +
+
+  '<section class="card"><h2>Quem está usando o sistema</h2><p class="sub">Cada restaurante que assinou ou está testando.</p>' +
+    (cl.length ? '<div class="scroll"><table><thead><tr><th>Restaurante</th><th>Plano</th><th>Situação</th><th>Último acesso</th><th class="n">Produtos</th><th class="n">Logins</th></tr></thead><tbody>' +
+      cl.map((c) => { const st = situacao(c); return '<tr><td>' + esc(c.nome) + '<div class="mut">' + esc(c.email || '') + ' · desde ' + dt(c.criado_em) + '</div></td><td>' + esc(plano(c.modulos)) + '</td><td><span class="tag ' + st.cls + '">' + esc(st.txt) + '</span></td><td>' + (c.ultimo_acesso ? dth(c.ultimo_acesso) : '<span class="mut">nunca entrou</span>') + '</td><td class="n">' + num(c.produtos) + '</td><td class="n">' + num(c.usuarios) + '</td></tr>'; }).join('') +
+      '</tbody></table></div>' : '<p class="empty">Nenhum restaurante ainda. Quando alguém assinar pela Hotmart, ele aparece aqui sozinho.</p>') +
+    (V.cancelAssin.length ? '<p class="mut" style="margin-top:10px">Cancelamentos de assinatura: ' + V.cancelAssin.map((c) => esc(c.email || '') + ' em ' + dt(c.quando)).join(' · ') + '</p>' : '') +
+  '</section>' +
+
+  '<section class="grid2"><div class="card"><h2>Pessoas no site por dia</h2><p class="sub">rhizagestao.com.br, ' + esc(PERIODOS[periodo].toLowerCase()) + '. Passe o dedo ou o mouse nas barras.</p>' + grafico(s.por_dia) + '</div>' +
+    '<div class="card"><h2>De onde vieram</h2><p class="sub">Pessoas por origem. "Direto" é quem digitou o endereço ou veio de um app que não conta.</p>' + lista(s.origens, 'Sem visitas ainda.') +
+    ((s.campanhas || []).length ? '<h2 style="margin-top:18px;font-size:17px">Campanhas (anúncios com utm)</h2>' + lista(s.campanhas, '') : '') + '</div></section>' +
+
+  '<section class="grid2"><div class="card"><h2>Botões mais clicados</h2><p class="sub">WhatsApp e comprar, com o nome do botão e a parte do site.</p>' +
+    lista((s.cliques || []).map((c) => ({ nome: (c.tipo === 'whatsapp' ? 'WhatsApp · ' : 'Comprar · ') + c.nome, n: c.n })), 'Nenhum clique ainda.') + '</div>' +
+    '<div class="card"><h2>Páginas mais vistas</h2><p class="sub">"/" é a página inicial e "/kit/" a do kit.</p>' + lista(s.paginas, 'Sem visitas ainda.') + '</div></section>' +
+
+  '<p class="mut">Dica: para suas próprias visitas não entrarem na conta, abra uma vez, em cada aparelho seu, <a href="https://rhizagestao.com.br/?naocontar=1" target="_blank" rel="noopener">rhizagestao.com.br/?naocontar=1</a>.</p>' +
+  '</main>';
+
+  document.getElementById('per').onchange = (e) => { periodo = e.target.value; localStorage.setItem('rz_painel_periodo', periodo); carrega(); };
+  document.getElementById('atualiza').onclick = carrega;
+  document.getElementById('sair').onclick = () => { salva(null); telaLogin(); };
+  app.querySelectorAll('[data-resp]').forEach((b) => b.addEventListener('click', async () => {
+    b.disabled = true;
+    try {
+      await api('leads?id=eq.' + Number(b.dataset.resp), { method: 'PATCH', body: { respondido: b.dataset.v === '1' }, headers: { Prefer: 'return=minimal' } });
+      const l = dados.leads.find((x) => x.id === Number(b.dataset.resp)); if (l) l.respondido = b.dataset.v === '1';
+      desenha();
+    } catch (e) { b.disabled = false; b.textContent = 'Erro, tente de novo'; }
+  }));
+  const ch = document.getElementById('chart'), tip = document.getElementById('tip');
+  if (ch) {
+    const mostra = (col) => { tip.textContent = col.dataset.tip; tip.style.display = 'block'; tip.style.left = Math.min(ch.clientWidth - 90, Math.max(90, col.offsetLeft + col.offsetWidth / 2)) + 'px'; tip.style.top = '10px'; };
+    ch.querySelectorAll('.col').forEach((col) => { col.addEventListener('mouseenter', () => mostra(col)); col.addEventListener('focus', () => mostra(col)); col.addEventListener('touchstart', () => mostra(col), { passive: true }); });
+    ch.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+  }
+}
+
+carrega();
+})();
+</script>
+</body>
+</html>
