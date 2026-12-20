@@ -33,14 +33,19 @@ async function slugLivre(base: string): Promise<string> {
   }
 }
 
-async function modulosDoPlano(chaves: (string | undefined)[]): Promise<string[] | null> {
+async function planoDe(chaves: (string | undefined)[]): Promise<{ modulos: string[]; tipo: string } | null> {
   const ks = chaves.filter(Boolean).map((k) => String(k).trim().toLowerCase());
   if (!ks.length) return null;
-  const { data } = await sb.from("planos_hotmart").select("chave, modulos").in("chave", ks);
+  const { data } = await sb.from("planos_hotmart").select("chave, modulos, tipo").in("chave", ks);
   if (!data || !data.length) return null;
-  for (const k of ks) { const m = data.find((d) => d.chave === k); if (m) return m.modulos; }
+  for (const k of ks) { const m = data.find((d) => d.chave === k); if (m) return { modulos: m.modulos, tipo: m.tipo ?? "plano" }; }
   return null;
 }
+async function modulosDoPlano(chaves: (string | undefined)[]): Promise<string[] | null> {
+  const p = await planoDe(chaves);
+  return p && p.tipo !== "extra" ? p.modulos : null;
+}
+const uniao = (...ls: (string[] | null | undefined)[]) => Array.from(new Set(ls.flatMap((l) => l ?? [])));
 
 async function registrar(evento: string, email: string | undefined, restaurante_id: string | null, resultado: string, payload: unknown) {
   await sb.from("hotmart_eventos").insert({ evento, email, restaurante_id, resultado, payload });
@@ -77,7 +82,8 @@ Deno.serve(async (req) => {
   // Venda avulsa (ex.: Kit Ficha Técnica + CMV): não é assinatura e não tem plano do sistema.
   // Só anota para o Painel Rhíza; nunca cria nem mexe em restaurante.
   const ehAssinatura = !!(d?.subscription || assinante || planoAtual || pick(d, ["subscriber.code", "plan.name", "new_plan.name"]));
-  if (!ehAssinatura && !(await modulosDoPlano(planoChaves))) {
+  const plano = await planoDe(planoChaves);
+  if (!ehAssinatura && !plano) {
     await registrar(evento, email, null, "venda avulsa: nada a liberar no sistema", body);
     return Response.json({ ok: true });
   }
@@ -85,12 +91,31 @@ Deno.serve(async (req) => {
   const { data: rest } = await sb.from("restaurantes").select("*").ilike("hotmart_email", email).maybeSingle();
 
   try {
+    // Extra avulso (Inclusão, Etiquetas, Financeiro...): soma ou tira só aquele módulo, sem mexer no plano.
+    if (plano?.tipo === "extra") {
+      if (!rest) { await registrar(evento, email, null, "extra sem restaurante com esse e-mail: nada liberado", body); return Response.json({ ok: true }); }
+      const extras: string[] = rest.extras ?? [];
+      const base: string[] = rest.modulos_plano ?? (rest.modulos ?? []).filter((m: string) => !extras.includes(m));
+      if (LIBERA.has(evento)) {
+        const novosExtras = uniao(extras, plano.modulos);
+        await sb.from("restaurantes").update({ extras: novosExtras, modulos_plano: base, modulos: uniao(base, novosExtras) }).eq("id", rest.id);
+        await registrar(evento, email, rest.id, "extra liberado (" + plano.modulos.join(",") + ")", body);
+      } else if (BLOQUEIA.has(evento) || evento === "SUBSCRIPTION_CANCELLATION") {
+        const novosExtras = extras.filter((m) => !plano.modulos.includes(m));
+        await sb.from("restaurantes").update({ extras: novosExtras, modulos_plano: base, modulos: uniao(base, novosExtras) }).eq("id", rest.id);
+        await registrar(evento, email, rest.id, "extra retirado (" + plano.modulos.join(",") + ")", body);
+      } else {
+        await registrar(evento, email, rest.id, "extra: sem ação", body);
+      }
+      return Response.json({ ok: true });
+    }
+
     if (LIBERA.has(evento)) {
       const modulos = await modulosDoPlano(planoChaves);
       if (rest) {
         const upd: any = { status: "ativa", teste_ate: null };
         if (evento !== "SWITCH_PLAN") upd.ultimo_pagamento = new Date().toISOString();
-        if (modulos) upd.modulos = modulos;
+        if (modulos) { upd.modulos_plano = modulos; upd.modulos = uniao(modulos, rest.extras); }
         if (assinante) upd.hotmart_assinante = assinante;
         await sb.from("restaurantes").update(upd).eq("id", rest.id);
         await registrar(evento, email, rest.id, "liberado" + (modulos ? " (" + modulos.join(",") + ")" : " (plano não reconhecido: módulos mantidos)"), body);
@@ -106,7 +131,7 @@ Deno.serve(async (req) => {
         const slug = await slugLivre(slugify(nome || email.split("@")[0]));
         const r = await sb.from("restaurantes").insert({
           nome: nome ? `Restaurante de ${nome.split(" ")[0]}` : "Meu restaurante",
-          slug, modulos: modulos ?? [], status: "ativa", teste_ate: null, ultimo_pagamento: new Date().toISOString(),
+          slug, modulos: modulos ?? [], modulos_plano: modulos ?? [], status: "ativa", teste_ate: null, ultimo_pagamento: new Date().toISOString(),
           hotmart_email: email, hotmart_assinante: assinante ?? null,
         }).select("id").single();
         novo = r.data; e1 = r.error;
