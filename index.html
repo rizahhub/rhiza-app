@@ -1501,7 +1501,7 @@ function modalPostoPass(m){
     '<div class="sheet-head"><h2>Nova senha · '+esc(m.posto)+'</h2><button class="icon-btn" data-action="close-modal" aria-label="Fechar">'+ICONS.close+'</button></div>' +
     '<p class="section-intro">A senha antiga deixa de valer. Os aparelhos que já estão logados continuam entrando até alguém sair do app.</p>' +
     '<form id="posto-pass-form" data-posto="'+esc(m.posto)+'" autocomplete="off">' +
-      '<div class="field"><label for="posto-pass-input">Senha nova (mínimo 6 caracteres)</label><input id="posto-pass-input" class="acc-pass" type="text" name="senha" minlength="6" required autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></div>' +
+      '<div class="field"><label for="posto-pass-input">Senha nova (mínimo 8 caracteres)</label><input id="posto-pass-input" class="acc-pass" type="text" name="senha" minlength="8" required autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></div>' +
       '<div class="modal-actions">' +
         '<button type="button" class="btn btn-ghost" data-action="close-modal">Cancelar</button>' +
         '<button type="submit" class="btn btn-primary">Salvar senha</button>' +
@@ -1512,7 +1512,7 @@ function modalPostoPass(m){
 async function savePostoPass(form){
   var posto = form.getAttribute('data-posto');
   var senha = String(new FormData(form).get('senha') || '');
-  if(senha.length < 6){ setToast('A senha precisa ter pelo menos 6 caracteres.'); return; }
+  if(senha.length < 8){ setToast('A senha precisa ter pelo menos 8 caracteres.'); return; }
   var btn = form.querySelector('button[type=submit]'); if(btn){ btn.disabled = true; btn.textContent = 'Salvando...'; }
   try{
     var r = await sb.rpc('set_posto_password', {posto: posto, nova_senha: senha});
