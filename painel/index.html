@@ -229,6 +229,7 @@ function vendas(eventos) {
   const lista = [...porTx.values()].map((v) => {
     let st;
     if (DESFEZ[v.ultimo]) st = { txt: DESFEZ[v.ultimo], cls: 't-bad', conta: false };
+    else if (v.eventos.some((x) => VENDEU.includes(x)) && !v.valor && v.plano) st = { txt: 'Teste grátis', cls: 't-wait', conta: false };
     else if (v.eventos.some((x) => VENDEU.includes(x))) st = { txt: 'Paga', cls: 't-ok', conta: true };
     else if (AGUARDA[v.ultimo]) st = { txt: AGUARDA[v.ultimo], cls: 't-wait', conta: false };
     else st = { txt: v.ultimo.replace('PURCHASE_', '').toLowerCase(), cls: 't-dim', conta: false };
