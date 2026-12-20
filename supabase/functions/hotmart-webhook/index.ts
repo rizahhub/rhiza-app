@@ -52,11 +52,7 @@ Deno.serve(async (req) => {
   let body: any;
   try { body = await req.json(); } catch { return new Response("json inválido", { status: 400 }); }
   const hottok = req.headers.get("x-hotmart-hottok") ?? body?.hottok;
-  let ok = !!esperado && hottok === esperado;
-  if (!ok && hottok) {
-    const { data: t } = await sb.from("config_privada").select("valor").eq("chave", "hottok_teste").maybeSingle();
-    ok = !!t?.valor && hottok === t.valor;
-  }
+  const ok = !!esperado && !!hottok && hottok === esperado;
   if (!ok) {
     await registrar(String(body?.event ?? "?"), undefined, null, "recusado: hottok inválido", null);
     return new Response("não autorizado", { status: 401 });
